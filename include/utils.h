@@ -8,6 +8,7 @@
 #include <limits>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #include <unistd.h>
 
@@ -137,6 +138,28 @@ inline char letraBase(unsigned int cp) {
         case 0xE7: case 0xC7: return 'c';   // c cedilla
         default: return 0;
     }
+}
+
+// Divide un texto en palabras normalizadas: minusculas, sin tildes
+// (á -> a, ñ -> n) y solo letras/digitos. "¡Don-Quijote!" -> {"don","quijote"}.
+// La usan el generador del indice invertido y el motor de busqueda, para
+// que una consulta encuentre exactamente las mismas palabras que se indexaron.
+inline std::vector<std::string> palabrasNormalizadas(const std::string& texto) {
+    std::vector<std::string> resultado;
+    std::string actual;
+    for (size_t i = 0; i < texto.size();) {
+        const unsigned int cp = siguienteCaracterUtf8(texto, i);
+        const char base = letraBase(cp);
+        if (base != 0) actual.push_back(base);
+        else if (cp >= '0' && cp <= '9') actual.push_back(static_cast<char>(cp));
+        else if (cp >= 0x300 && cp <= 0x36F) continue;   // tilde combinante
+        else if (!actual.empty()) {
+            resultado.push_back(std::move(actual));
+            actual.clear();
+        }
+    }
+    if (!actual.empty()) resultado.push_back(std::move(actual));
+    return resultado;
 }
 
 inline bool esVocal(char base) {

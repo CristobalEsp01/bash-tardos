@@ -29,7 +29,32 @@ struct Libro {
     int id;
     fs::path absoluta;
     std::string relativa;
+    std::string titulo;   // nombre real que se guarda en el mapa (MAPEO_LIBROS_PATH)
 };
+
+// Nombre real del libro: la linea "Title: ..." de la cabecera de Project
+// Gutenberg (primeras 300 lineas). Si no esta, se usa el nombre del archivo
+// ("hamlet_shakespeare.txt" -> "hamlet shakespeare"). Se quitan los ';' para
+// no romper el formato id;nombre del mapa.
+std::string obtenerTitulo(const fs::path& ruta) {
+    std::string titulo;
+    std::ifstream entrada(ruta, std::ios::binary);
+    std::string linea;
+    for (int n = 0; n < 300 && std::getline(entrada, linea); ++n) {
+        if (n == 0 && linea.rfind("\xEF\xBB\xBF", 0) == 0) linea.erase(0, 3);   // BOM UTF-8
+        if (!linea.empty() && linea.back() == '\r') linea.pop_back();
+        if (linea.rfind("Title:", 0) == 0) {
+            titulo = trim(linea.substr(6));
+            break;
+        }
+    }
+    if (titulo.empty()) {
+        titulo = ruta.stem().string();
+        for (char& c : titulo) if (c == '_' || c == '-') c = ' ';
+    }
+    for (char& c : titulo) if (c == ';' || c == '\n' || c == '\t') c = ',';
+    return titulo;
+}
 
 using Conteo = std::map<std::string, std::uint64_t>;
 using Indice = std::map<std::string, std::map<int, std::uint64_t>>;
@@ -64,24 +89,6 @@ bool senalar(sem_t* sem, Trabajo& trabajo, const char* nombre) {
     if (sem_post(sem) == 0) return true;
     trabajo.registrarError(std::string(nombre) + ": " + std::strerror(errno));
     return false;
-}
-
-std::vector<std::string> normalizar(const std::string& palabra) {
-    std::vector<std::string> resultado;
-    std::string actual;
-    for (size_t i = 0; i < palabra.size();) {
-        const unsigned int cp = siguienteCaracterUtf8(palabra, i);
-        const char base = letraBase(cp);
-        if (base != 0) actual.push_back(base);
-        else if (cp >= '0' && cp <= '9') actual.push_back(static_cast<char>(cp));
-        else if (cp >= 0x300 && cp <= 0x36F) continue; // tilde combinante
-        else if (!actual.empty()) {
-            resultado.push_back(std::move(actual));
-            actual.clear();
-        }
-    }
-    if (!actual.empty()) resultado.push_back(std::move(actual));
-    return resultado;
 }
 
 bool descubrirLibros(const fs::path& directorio, std::vector<Libro>& libros, std::string& error) {
@@ -129,7 +136,8 @@ bool descubrirLibros(const fs::path& directorio, std::vector<Libro>& libros, std
     }
     libros.reserve(encontrados.size());
     for (size_t i = 0; i < encontrados.size(); ++i)
-        libros.push_back({static_cast<int>(i + 1), encontrados[i].second, encontrados[i].first});
+        libros.push_back({static_cast<int>(i + 1), encontrados[i].second, encontrados[i].first,
+                          obtenerTitulo(encontrados[i].second)});
     return true;
 }
 
@@ -140,7 +148,7 @@ bool contarLibro(const Libro& libro, Conteo& conteo, std::string& error) {
     while (std::getline(entrada, linea)) {
         std::istringstream separador(linea);
         while (separador >> palabra) {
-            for (const std::string& clave : normalizar(palabra)) {
+            for (const std::string& clave : palabrasNormalizadas(palabra)) {
                 auto& cantidad = conteo[clave];
                 if (cantidad == std::numeric_limits<std::uint64_t>::max()) {
                     error = "Conteo excede capacidad: " + libro.absoluta.string();
@@ -301,7 +309,7 @@ bool escribirResultados(const Config& cfg, const std::vector<Libro>& libros,
                         const Indice& indice, std::string& error) {
     fs::path mapaTmp, indiceTmp;
     const bool mapaBien = escribirTemporal(cfg.mapeoLibrosPath, [&](std::ostream& salida) {
-        for (const Libro& libro : libros) salida << libro.id << ';' << libro.relativa << '\n';
+        for (const Libro& libro : libros) salida << libro.id << ';' << libro.titulo << '\n';
     }, mapaTmp, error);
     if (!mapaBien) return false;
     const bool indiceBien = escribirTemporal(cfg.indiceInvertidoPath, [&](std::ostream& salida) {
