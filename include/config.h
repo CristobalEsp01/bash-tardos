@@ -26,6 +26,17 @@ struct Config {
     int port = 5000;                                // PORT
     std::string portError;                          // error diferido hasta opcion 3
 
+    // --- Buscador con cache (opcion 9) ---
+    std::string cacheSize;                          // CACHE_SIZE (entero > 0, requerido)
+    std::string topk;                               // TOPK (entero > 0, requerido)
+    std::string buscadorBin = "bin/buscador";       // PATH_BUSCADOR
+    std::string cacheBin    = "bin/cache";          // PATH_CACHE
+    std::string motorBin    = "bin/motor";          // PATH_MOTOR_BUSQUEDA
+    std::string logBuscador = "data/logs/buscador.jsonl";              // PATH_LOG_BUSCADOR
+    std::string analisisBuscador = "scripts/analisis_buscador.py";     // PATH_ANALISIS_BUSCADOR
+    std::string graficosBuscador = "resultados/buscador";              // PATH_GRAFICOS_BUSCADOR
+    std::string pythonBin   = "python3";            // PYTHON_BIN (interprete de los analisis)
+
     bool huboAdvertencias = false;
 };
 
@@ -38,5 +49,18 @@ Config cargarConfiguracion(const std::string& rutaEnv = ".env");
 bool validarConfigIndice(const Config& cfg, std::string& error, int* numeroThreads = nullptr);
 bool validarConfigServidor(const Config& cfg, std::string& error);
 bool validarConfigCliente(const Config& cfg, std::string& error);
+
+// Entero positivo en [1, maximo]. Usado para CACHE_SIZE y TOPK.
+bool leerEnteroPositivo(const std::string& valor, const std::string& clave, int maximo,
+                        int& resultado, std::string& error);
+
+// Cada programa del buscador valida solo lo que usa:
+//   motor  -> TOPK, indice y mapa legibles con formato correcto
+//   cache  -> CACHE_SIZE y ejecutable del motor
+//   buscador / menu -> todo lo anterior + log y ejecutables
+bool validarArchivosIndiceLectura(const Config& cfg, std::string& error);
+bool validarConfigMotor(const Config& cfg, std::string& error, int* topk = nullptr);
+bool validarConfigCache(const Config& cfg, std::string& error, int* capacidad = nullptr);
+bool validarConfigBuscador(const Config& cfg, std::string& error);
 
 #endif

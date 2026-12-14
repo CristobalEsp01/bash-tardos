@@ -55,6 +55,15 @@ Config cargarConfiguracion(const string& rutaEnv) {
     resolver("LOG_FILE", cfg.logFile);
     resolver("HOST", cfg.host);
     resolver("BIND_ADDR", cfg.bindAddr);
+    resolver("CACHE_SIZE", cfg.cacheSize);
+    resolver("TOPK", cfg.topk);
+    resolver("PATH_BUSCADOR", cfg.buscadorBin);
+    resolver("PATH_CACHE", cfg.cacheBin);
+    resolver("PATH_MOTOR_BUSQUEDA", cfg.motorBin);
+    resolver("PATH_LOG_BUSCADOR", cfg.logBuscador);
+    resolver("PATH_ANALISIS_BUSCADOR", cfg.analisisBuscador);
+    resolver("PATH_GRAFICOS_BUSCADOR", cfg.graficosBuscador);
+    resolver("PYTHON_BIN", cfg.pythonBin);
 
     string puerto = "5000";
     resolver("PORT", puerto);
@@ -261,4 +270,122 @@ bool validarConfigCliente(const Config& cfg, string& error) {
     error.clear();
     if (!cfg.portError.empty()) { error = cfg.portError; return false; }
     return validarIPv4(cfg.host, "HOST", error);
+}
+
+// =====================================================================
+// Buscador con cache (opcion 9)
+// =====================================================================
+
+bool leerEnteroPositivo(const string& valor, const string& clave, int maximo,
+                        int& resultado, string& error) {
+    const char* comienzo = valor.data();
+    const char* fin = comienzo + valor.size();
+    int parsed = 0;
+    const auto r = from_chars(comienzo, fin, parsed);
+    if (valor.empty()) {
+        error = clave + " no esta definida (agreguela al .env o con export " + clave + "=...).";
+        return false;
+    }
+    if (r.ec != errc{} || r.ptr != fin || parsed <= 0) {
+        error = clave + " debe ser un entero positivo (valor actual: '" + valor + "').";
+        return false;
+    }
+    if (parsed > maximo) {
+        error = clave + " supera el maximo permitido (" + to_string(maximo) + ").";
+        return false;
+    }
+    resultado = parsed;
+    return true;
+}
+
+static bool validarEjecutable(const string& ruta, const string& clave, string& error) {
+    if (ruta.empty()) { error = clave + " no puede estar vacia."; return false; }
+    error_code ec;
+    if (!fs::is_regular_file(ruta, ec) || access(ruta.c_str(), X_OK) != 0) {
+        error = clave + ": no existe o no es ejecutable: " + ruta + " (compile con 'make').";
+        return false;
+    }
+    return true;
+}
+
+// Revisa que el archivo exista, se pueda leer, no este vacio y que su
+// primera linea tenga la forma esperada (se valida antes de lanzar el buscador).
+static bool validarArchivoLectura(const string& ruta, const string& clave,
+                                  bool (*lineaValida)(const string&), const string& formato,
+                                  string& error) {
+    if (ruta.empty()) { error = clave + " no esta definida."; return false; }
+    error_code ec;
+    if (!fs::exists(ruta, ec)) {
+        error = clave + ": no existe el archivo " + ruta +
+                ". Genere el indice con la opcion 8 (Crear indice invertido).";
+        return false;
+    }
+    if (!fs::is_regular_file(ruta, ec)) { error = clave + ": no es un archivo: " + ruta; return false; }
+    ifstream archivo(ruta, ios::binary);
+    if (!archivo.is_open()) { error = clave + ": no se puede leer " + ruta + " (permisos)."; return false; }
+    string primera;
+    if (!getline(archivo, primera) || trim(primera).empty()) {
+        error = clave + ": el archivo esta vacio: " + ruta;
+        return false;
+    }
+    if (!lineaValida(trim(primera))) {
+        error = clave + ": formato invalido en la primera linea (se esperaba " + formato + "): " + ruta;
+        return false;
+    }
+    return true;
+}
+
+static bool lineaIndiceValida(const string& l) {
+    // palabra;(id,cantidad);(id,cantidad)...
+    const size_t pc = l.find(';');
+    return pc != string::npos && pc > 0 && l.size() > pc + 4 && l[pc + 1] == '(' &&
+           l.back() == ')' && l.find(',', pc) != string::npos;
+}
+
+static bool lineaMapaValida(const string& l) {
+    // id;nombre
+    const size_t pc = l.find(';');
+    if (pc == string::npos || pc == 0 || pc + 1 >= l.size()) return false;
+    for (size_t i = 0; i < pc; ++i) if (l[i] < '0' || l[i] > '9') return false;
+    return true;
+}
+
+bool validarArchivosIndiceLectura(const Config& cfg, string& error) {
+    return validarArchivoLectura(cfg.indiceInvertidoPath, "INDICE_INVERTIDO_PATH", lineaIndiceValida,
+                                 "'palabra;(id,cantidad);...'", error) &&
+           validarArchivoLectura(cfg.mapeoLibrosPath, "MAPEO_LIBROS_PATH", lineaMapaValida,
+                                 "'id;nombre del libro'", error);
+}
+
+bool validarConfigMotor(const Config& cfg, string& error, int* topk) {
+    error.clear();
+    int k = 0;
+    if (!leerEnteroPositivo(cfg.topk, "TOPK", 100000, k, error)) return false;
+    if (!validarArchivosIndiceLectura(cfg, error)) return false;
+    if (topk) *topk = k;
+    return true;
+}
+
+bool validarConfigCache(const Config& cfg, string& error, int* capacidad) {
+    error.clear();
+    int c = 0;
+    if (!leerEnteroPositivo(cfg.cacheSize, "CACHE_SIZE", 1000000, c, error)) return false;
+    if (!validarEjecutable(cfg.motorBin, "PATH_MOTOR_BUSQUEDA", error)) return false;
+    if (capacidad) *capacidad = c;
+    return true;
+}
+
+bool validarConfigBuscador(const Config& cfg, string& error) {
+    error.clear();
+    if (!validarEjecutable(cfg.buscadorBin, "PATH_BUSCADOR", error) ||
+        !validarEjecutable(cfg.cacheBin, "PATH_CACHE", error) ||
+        !validarConfigCache(cfg, error) ||
+        !validarConfigMotor(cfg, error)) return false;
+    // la carpeta del log se crea si no existe; despues debe ser escribible
+    if (cfg.logBuscador.empty()) { error = "PATH_LOG_BUSCADOR no puede estar vacia."; return false; }
+    error_code ec;
+    const fs::path padre = fs::path(cfg.logBuscador).parent_path();
+    if (!padre.empty()) fs::create_directories(padre, ec);
+    if (ec) { error = "PATH_LOG_BUSCADOR: no se pudo crear la carpeta " + padre.string(); return false; }
+    return validarRutaSalida(cfg.logBuscador, "PATH_LOG_BUSCADOR", error, false);
 }

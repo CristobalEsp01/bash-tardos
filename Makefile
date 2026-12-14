@@ -12,6 +12,9 @@ TARGET_ADMIN = $(BIN_DIR)/admin
 TARGET_MULTI = $(BIN_DIR)/multi
 TARGET_SERVIDOR = $(BIN_DIR)/servidor
 TARGET_CLIENTE = $(BIN_DIR)/cliente
+TARGET_BUSCADOR = $(BIN_DIR)/buscador
+TARGET_CACHE    = $(BIN_DIR)/cache
+TARGET_MOTOR    = $(BIN_DIR)/motor
 
 COMMON  = config.cpp userModule.cpp profileModule.cpp
 SRC_MAIN  = main.cpp palindromoModule.cpp conteoTextoModule.cpp conteoArchModule.cpp $(COMMON) indiceInvModule.cpp
@@ -23,10 +26,15 @@ OBJ_ADMIN = $(addprefix $(OBJ_DIR)/,$(SRC_ADMIN:.cpp=.o))
 OBJ_MULTI = $(addprefix $(OBJ_DIR)/,$(SRC_MULTI:.cpp=.o))
 OBJ_SERVIDOR = $(OBJ_DIR)/servidor.o $(OBJ_DIR)/juego.o $(OBJ_DIR)/config.o
 OBJ_CLIENTE = $(OBJ_DIR)/cliente.o $(OBJ_DIR)/config.o
+# Buscador con cache: tres programas independientes que comparten busqueda.cpp
+OBJ_BUSCADOR = $(OBJ_DIR)/buscador.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
+OBJ_CACHE    = $(OBJ_DIR)/cache.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
+OBJ_MOTOR    = $(OBJ_DIR)/motor.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
 
 .PHONY: all clean run
 
-all: $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE)
+all: $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE) \
+     $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR)
 
 $(TARGET_MAIN): $(OBJ_MAIN) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
@@ -43,6 +51,15 @@ $(TARGET_SERVIDOR): $(OBJ_SERVIDOR) | $(BIN_DIR)
 $(TARGET_CLIENTE): $(OBJ_CLIENTE) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
 
+$(TARGET_BUSCADOR): $(OBJ_BUSCADOR) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+
+$(TARGET_CACHE): $(OBJ_CACHE) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+
+$(TARGET_MOTOR): $(OBJ_MOTOR) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp $(wildcard include/*.h) $(wildcard src/*.h) | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -54,4 +71,5 @@ run: all
 	./$(TARGET_MAIN) $(ARGS)
 
 clean:
-	rm -rf $(OBJ_DIR) $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE)
+	rm -rf $(OBJ_DIR) $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE) \
+	      $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR)

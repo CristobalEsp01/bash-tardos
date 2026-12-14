@@ -12,6 +12,8 @@
 #include "userModule.h"
 #include "utils.h"
 
+#include <cerrno>
+#include <csignal>
 #include <filesystem>
 #include <iostream>
 #include <string>
@@ -82,30 +84,44 @@ static bool parsearArgumentos(int argc, char* argv[], Argumentos& args) {
 // especiales no pueden inyectar comandos.
 // Devuelve el codigo de salida del programa, o -1 si no se pudo ejecutar.
 // ---------------------------------------------------------------------
+// Si argumentos[0] no tiene '/', se busca en el PATH (ej: "python3").
+// Mientras el hijo corre, el menu ignora Ctrl+C: la senal la recibe el
+// programa hijo (que decide como terminar) y el menu sigue funcionando.
 static int ejecutarPrograma(const vector<string>& argumentos) {
-    if (access(argumentos[0].c_str(), X_OK) != 0) {
+    const bool buscarEnPath = argumentos[0].find('/') == string::npos;
+    if (!buscarEnPath && access(argumentos[0].c_str(), X_OK) != 0) {
         cout << "\n[ERROR] No se encontro el ejecutable '" << argumentos[0]
              << "' o no tiene permisos de ejecucion. Compile el sistema con 'make'.\n";
         return -1;
     }
 
     cout.flush();
+    struct sigaction ignorar{}, anterior{};
+    ignorar.sa_handler = SIG_IGN;
+    sigemptyset(&ignorar.sa_mask);
+    sigaction(SIGINT, &ignorar, &anterior);
     pid_t pid = fork();
     if (pid < 0) {
         perror("fork");
+        sigaction(SIGINT, &anterior, nullptr);
         return -1;
     }
     if (pid == 0) {
+        signal(SIGINT, SIG_DFL);   // el hijo recupera el comportamiento normal de Ctrl+C
         vector<char*> argv;
         for (const auto& a : argumentos) argv.push_back(const_cast<char*>(a.c_str()));
         argv.push_back(nullptr);
-        execv(argv[0], argv.data());
+        if (buscarEnPath) execvp(argv[0], argv.data());
+        else execv(argv[0], argv.data());
         perror("execv");   // solo llega aqui si execv fallo
         _exit(127);
     }
 
     int estado = 0;
-    if (waitpid(pid, &estado, 0) < 0) {
+    pid_t esperado;
+    do { esperado = waitpid(pid, &estado, 0); } while (esperado < 0 && errno == EINTR);
+    sigaction(SIGINT, &anterior, nullptr);
+    if (esperado < 0) {
         perror("waitpid");
         return -1;
     }
@@ -259,6 +275,46 @@ static void opcionJuego(const Sesion& s) {
 }
 
 // ---------------------------------------------------------------------
+// Opcion 9: Buscador SistOpe (buscador -> cache -> motor) + analisis Python
+// ---------------------------------------------------------------------
+static void opcionBuscador(const Sesion& s) {
+    limpiarPantalla();
+    cout << "======================================\n";
+    cout << "           BUSCADOR SISTOPE\n";
+    cout << "======================================\n";
+
+    // Validacion previa: variables, ejecutables, indice invertido y mapa de libros
+    string error;
+    if (!validarConfigBuscador(s.cfg, error)) {
+        cout << "[ERROR] " << error << "\n";
+        pausar();
+        return;
+    }
+
+    const int codigo = ejecutarPrograma({s.cfg.buscadorBin});
+    if (codigo != 0) {
+        cout << "\nEl buscador termino con errores (codigo " << codigo << ").\n";
+    }
+
+    // Analisis de rendimiento de la cache a partir del log (Python, automatico)
+    cout << "\nGenerando grafico de rendimiento de la cache (Python)...\n";
+    error_code ec;
+    if (!fs::is_regular_file(s.cfg.analisisBuscador, ec)) {
+        cout << "[ERROR] PATH_ANALISIS_BUSCADOR no existe: " << s.cfg.analisisBuscador << "\n";
+    } else if (s.cfg.graficosBuscador.empty()) {
+        cout << "[ERROR] PATH_GRAFICOS_BUSCADOR no puede estar vacia.\n";
+    } else {
+        const int analisis = ejecutarPrograma({s.cfg.pythonBin, s.cfg.analisisBuscador,
+                                               s.cfg.logBuscador, s.cfg.graficosBuscador});
+        if (analisis != 0) {
+            cout << "[ERROR] El analisis en Python termino con codigo " << analisis
+                 << " (revise PYTHON_BIN y que matplotlib este instalado: pip install -r requirements.txt).\n";
+        }
+    }
+    pausar();
+}
+
+// ---------------------------------------------------------------------
 // Opcion 5: f(x) = x^2 + 2x + 8 con numeros reales y opcion VOLVER
 // ---------------------------------------------------------------------
 static void opcionCalcularFuncion() {
@@ -295,7 +351,7 @@ static void opcionCalcularFuncion() {
 }
 
 // ---------------------------------------------------------------------
-// Menu principal: 7 opciones + salir
+// Menu principal: 11 opciones + salir
 // ---------------------------------------------------------------------
 static void menuPrincipal(const Sesion& s) {
     const vector<string> nombres = {
@@ -308,6 +364,9 @@ static void menuPrincipal(const Sesion& s) {
         "Conteo sobre texto (archivo de -f)",
         "Conteo sobre archivo",
         "Crear indice invertido",
+        "Buscador SistOpe",
+        "Analisis de rendimiento del indice invertido",
+        "Estadisticas del juego multiplayer",
     };
 
     int opcion = -1;
@@ -365,6 +424,11 @@ static void menuPrincipal(const Sesion& s) {
                 }
                 break;
             }
+            case 9: opcionBuscador(s); break;
+            case 10:
+            case 11:
+                aviso = "Opcion " + to_string(opcion) + " en construccion (Entrega 4, Parte 2).";
+                break;
         }
     } while (opcion != 0);
 }
