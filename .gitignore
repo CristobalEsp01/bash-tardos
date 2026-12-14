@@ -3,3 +3,9 @@
 obj/
 *.exe
 *.obj
+__pycache__/
+
+# Archivos generados al usar el sistema (se crean con las opciones 8 y 9)
+data/indice_invertido.idx
+data/mapeo_libros.txt
+data/logs/

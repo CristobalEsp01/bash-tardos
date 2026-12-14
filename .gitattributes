@@ -1,3 +1,11 @@
+# Todos los archivos de texto se guardan con saltos de linea de Linux (LF),
+# aunque se editen en Windows: evita que git marque archivos "modificados"
+# solo por cambiar CRLF/LF.
+* text=auto eol=lf
+
 # Archivos de datos binarios (struct completo): git no debe convertir saltos de linea ni mostrar diffs de texto
 data/USUARIOS.txt binary
 data/PERFILES.txt binary
+
+# Los libros se guardan tal cual (algunos traen CRLF de origen): no normalizar
+data/LIBROS/** -text
