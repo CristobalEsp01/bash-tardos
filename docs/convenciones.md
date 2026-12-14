@@ -120,12 +120,17 @@ Estas reglas existen porque ya hubo errores por no seguirlas.
 
 Se usa `ejecutarPrograma({...})` de `main.cpp` (`fork` + `execv` + `waitpid`). **Prohibido usar `system()`**: pasa por una shell y una ruta con comillas o `;` podría ejecutar comandos.
 
+- Si el primer argumento no tiene `/` (ej: `python3`), `ejecutarPrograma` lo busca en el `PATH` con `execvp`. Los scripts de Python se lanzan así: `ejecutarPrograma({s.cfg.pythonBin, rutaScript, arg1, ...})`, con `PYTHON_BIN` del `.env`.
+- Mientras el hijo corre, el menú ignora Ctrl+C: la señal la maneja el programa hijo.
+- Si dos programas deben **conversar** (enviar y recibir mensajes), usar `lanzarConPipes()` de `include/busqueda.h`: lanza al hijo con su entrada y salida conectadas a dos pipes y entrega un `Canal` con `leerLinea()` y `escribirLinea()`. Un mensaje = una línea. Para terminar, cerrar la escritura (`cerrarEscritura()`) y esperar al hijo con `esperarHijo()`.
+- Los gráficos de Python se guardan con `matplotlib.use("Agg")`, sin abrir ventanas.
+
 ### 4.6 Agregar una opción al menú principal
 
 1. Implementarla en su propio módulo (`src/xxxModule.cpp` + `include/xxxModule.h`).
 2. Agregar su nombre al vector `nombres` y su `case` en `menuPrincipal()` (`main.cpp`).
 3. Antes de cambiar `OPCION_MAXIMA_MENU` en `profileModule.h`, respaldar `data/PERFILES.txt` y preparar su migración: el nuevo valor cambia `sizeof(Perfil)`. El programa nuevo no puede cargar el archivo antiguo.
-4. Convertir `data/PERFILES.txt` leyendo el formato binario anterior y escribiendo el nuevo, conservando nombres/permisos y definiendo el permiso de la opción nueva. Validar tamaño y registros resultantes. El módulo de administración actual no edita permisos de perfiles existentes ni puede migrar un archivo incompatible; nunca editar el binario como texto. Hoy ADMIN tiene 0–8 y GENERAL 0, 2–8.
+4. Convertir `data/PERFILES.txt` leyendo el formato binario anterior y escribiendo el nuevo, conservando nombres/permisos y definiendo el permiso de la opción nueva. Validar tamaño y registros resultantes. El módulo de administración actual no edita permisos de perfiles existentes ni puede migrar un archivo incompatible; nunca editar el binario como texto. Hoy ADMIN tiene 0–11 y GENERAL 0, 2–11. Las opciones 10 y 11 ya existen en el menú (como "en construcción") y en los perfiles: para implementarlas **no** hay que cambiar `OPCION_MAXIMA_MENU` ni migrar `PERFILES.txt`; basta con reemplazar su `case` en `main.cpp`.
 5. Agregar el `.cpp` al `Makefile` y documentar la opción en el `README.md`.
 
 ---

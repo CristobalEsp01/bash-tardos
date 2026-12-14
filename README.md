@@ -1,4 +1,4 @@
-# SistOpe — Entrega 3
+# SistOpe — Entrega 4
 
 **Asignatura:** INFO198 Sistemas Operativos
 **Grupo:** Bash-tardos
@@ -17,7 +17,8 @@
 
 - **Entrega 1:** módulo **Administración de Usuarios y Perfiles** (crear, listar y eliminar usuarios y perfiles guardados en `USUARIOS.txt` y `PERFILES.txt`, usando `struct`).
 - **Entrega 2:** **MENÚ PRINCIPAL** con autenticación de usuarios, argumentos de ejecución, permisos por perfil, matrices, juego y operaciones de texto.
-- **Entrega 3 (actual):** índice invertido paralelo con `pthread` y semáforos; juego multijugador mediante sockets TCP. Las opciones anteriores siguen disponibles.
+- **Entrega 3:** índice invertido paralelo con `pthread` y semáforos; juego multijugador mediante sockets TCP.
+- **Entrega 4 (actual):** buscador con memoria caché (tres procesos comunicados por pipes, log JSONL y análisis en Python). En desarrollo: análisis de rendimiento del índice (opción 10) y estadísticas del juego (opción 11). Las opciones anteriores siguen disponibles.
 
 ### Funcionalidades del MENÚ PRINCIPAL
 
@@ -34,6 +35,9 @@ Al iniciar, el sistema autentica al usuario con `-u` y `-p`. La interfaz muestra
 | 6 | Conteo sobre texto | Cuenta vocales, consonantes, caracteres especiales y palabras del archivo indicado con **`-f`**. Tiene opción **VOLVER**. |
 | 7 | Conteo sobre archivo | Pide la ruta de un archivo y realiza el mismo conteo de la opción 6. |
 | 8 | Crear índice invertido | Procesa los libros `.txt` de `LIBROS_DIR` con `N_THREADS` workers y genera índice y mapeo de IDs. |
+| 9 | Buscador SistOpe | Busca libros por palabras: buscador → caché → motor de búsqueda, tres procesos comunicados por pipes (ver sección 1.4). |
+| 10 | Análisis de rendimiento del índice invertido | *En construcción (Entrega 4, Parte 2A).* |
+| 11 | Estadísticas del juego multiplayer | *En construcción (Entrega 4, Parte 2B).* |
 
 ### Permisos por perfil
 
@@ -41,8 +45,8 @@ Los permisos se leen desde `PERFILES.txt`. Cada perfil indica qué opciones del 
 
 | Perfil | Opciones permitidas |
 |---|---|
-| `ADMIN` | 0, 1, 2, 3, 4, 5, 6, 7, 8 |
-| `GENERAL` | 0, 2, 3, 4, 5, 6, 7, 8 |
+| `ADMIN` | 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |
+| `GENERAL` | 0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 |
 
 Los perfiles se crean, listan y eliminan desde la opción 1 → Gestión de Perfiles.
 
@@ -352,14 +356,262 @@ La normalización del índice convierte letras latinas a minúsculas, elimina ti
 # INDICE_INVERTIDO_PATH — palabra;(id,cantidad);...
 nino;(1,2);(7,5)
 
-# MAPEO_LIBROS_PATH — id;ruta relativa a LIBROS_DIR
-1;aventura/huckleberry_finn_twain.txt
-7;biografia/vida_de_frederick_douglass.txt
+# MAPEO_LIBROS_PATH — id;nombre real del libro (línea "Title:" de Project Gutenberg;
+#                     si falta, el nombre del archivo)
+1;Adventures of Huckleberry Finn, Complete
+33;hamlet shakespeare
 ```
 
 Las filas anteriores ilustran **solo el formato**; IDs y conteos son ejemplos. Palabras e IDs se ordenan para dar salida reproducible con 1 o varios workers. Los resultados se escriben en archivos temporales vecinos y se publican tras completar todos los workers; si falla la publicación del índice, se intenta restaurar el mapeo anterior.
 
 `N_THREADS` debe ser entero positivo y como máximo **256**. Además, para `L` libros debe cumplir `N_THREADS ≤ min(256, max(4, 4×L))`; con los 63 libros incluidos, el máximo operativo es 252. Las rutas de salida deben ser distintas y tener **carpetas padre existentes y escribibles**. No pueden estar dentro de `LIBROS_DIR`, coincidir con libros o con los archivos binarios de usuarios/perfiles, ni ser enlaces simbólicos. `N_THREADS` y ambas rutas son obligatorias al elegir opción 8. Comandos en [2.4](#24-crear-el-índice).
+
+### 1.4 Buscador SistOpe con memoria caché (opción 9)
+
+La opción **9** abre un buscador de libros sobre el índice invertido de la opción 8. Está formado por **tres programas independientes**, uno por proceso, que se comunican con **pipes anónimos**:
+
+```text
+                   fork + execv              fork + execv              fork + execv
+  bin/SistOpe ───────────────────► bin/buscador ──────────────► bin/cache ──────────────► bin/motor
+  (menú, opción 9)                 PROCESO 1                    PROCESO 2                 PROCESO 3
+                                   interfaz                     memoria caché             motor de búsqueda
+                                       │  consulta ─pipe 1─►        │  consulta ─pipe 3─►       │
+                                       │  ◄─pipe 2─ JSON            │  ◄─pipe 4─ JSON           │
+                                       ▼                            ▼                           ▼
+                            data/logs/buscador.jsonl      CACHE_SIZE consultas      indice_invertido.idx
+                            (log de consultas)            (FIFO, en memoria)        mapeo_libros.txt (en memoria)
+```
+
+#### Validación antes de ejecutar
+
+Antes de lanzar el buscador, el menú verifica todo y, si algo falla, muestra el motivo **sin ejecutar nada**:
+
+- que `CACHE_SIZE` y `TOPK` sean enteros positivos;
+- que existan y sean ejecutables `PATH_BUSCADOR`, `PATH_CACHE` y `PATH_MOTOR_BUSQUEDA`;
+- que el índice invertido (`INDICE_INVERTIDO_PATH`) y el mapa de libros (`MAPEO_LIBROS_PATH`) existan, se puedan leer, no estén vacíos y tengan el formato correcto en su primera línea;
+- que se pueda escribir el log (`PATH_LOG_BUSCADOR`); su carpeta se crea si no existe.
+
+```text
+[ERROR] INDICE_INVERTIDO_PATH: no existe el archivo data/indice_invertido.idx. Genere el indice con la opcion 8 (Crear indice invertido).
+[ERROR] Configuracion del buscador: CACHE_SIZE debe ser un entero positivo (valor actual: '0').
+```
+
+Cada programa vuelve a validar lo que usa (el motor revisa `TOPK` y los archivos; la caché revisa `CACHE_SIZE`), porque también se pueden ejecutar por separado.
+
+#### Comunicación entre procesos (IPC)
+
+- Cada programa crea **dos pipes** con `pipe2()` y lanza al siguiente con `fork()` + `execv()`. En el hijo, `dup2()` conecta un pipe a su **entrada estándar** (consultas) y el otro a su **salida estándar** (respuestas). Los errores van a la salida de error, que se ve en la terminal.
+- Cada mensaje es **una línea** de texto terminada en `\n`: el padre envía la consulta y el hijo responde con **un objeto JSON en una línea**.
+- Al iniciar, cada hijo envía una línea de estado (`LISTO;105289;63;82.575;3` o `ERROR;mensaje`). Así el buscador sabe que el motor ya cargó el índice antes de pedir la primera consulta, o puede mostrar por qué no pudo.
+- Los pipes se crean con `O_CLOEXEC`, para que cada programa herede **solo** los extremos que le corresponden.
+
+El código compartido de esta parte (formato JSON, canal de líneas sobre pipes y lanzamiento de hijos) está en `include/busqueda.h` y `src/busqueda.cpp`.
+
+#### Proceso 1: `buscador` (interfaz)
+
+Muestra su **PID**, permite hacer **varias consultas** de una o más palabras y muestra el **JSON completo** de cada respuesta:
+
+```text
+BUSCADOR SistOpe
+PID: 16
+Cargando indice invertido en el motor de busqueda...
+Indice cargado: 105289 palabras, 63 libros (82.575 ms). CACHE_SIZE=3, TOPK=3.
+Escriba una o mas palabras por consulta. Para terminar: salir
+
+Ingrese consulta: whale captain ship
+{ ...JSON... }
+
+Ingrese nueva consulta:
+```
+
+Mide el **tiempo total** de cada consulta, desde que la envía hasta que recibe la respuesta, y la registra en el log.
+
+#### Proceso 2: `cache` (memoria caché)
+
+| Caso | Qué hace |
+|---|---|
+| **CACHE HIT** | La consulta está guardada: responde desde memoria **sin consultar al motor**. `origen_respuesta = "CACHE"` y `tiempo_motor_ms = 0`. |
+| **CACHE MISS** | Envía la consulta al motor, **guarda** su respuesta y la reenvía al buscador. `origen_respuesta = "MOTOR_BUSQUEDA"`. |
+
+- **Clave de la caché:** las palabras de la consulta normalizadas igual que en el índice (minúsculas, sin tildes, sin signos) y separadas por un espacio. Por eso `Quijote   Sancho` y `quijóte SANCHO` son la **misma** consulta, y la segunda es un HIT. El orden de las palabras sí importa (`rojo anillo` ≠ `anillo rojo`). Una consulta sin palabras válidas, como `!!!`, se responde pero no se guarda.
+- **Tamaño (`CACHE_SIZE`):** cantidad máxima de consultas **distintas** guardadas al mismo tiempo. Nunca se supera: antes de guardar una nueva con la caché llena, se expulsa una.
+- **Política de reemplazo: FIFO** (*First In, First Out*). Se expulsa la consulta que lleva **más tiempo guardada**, aunque se haya usado hace poco: un HIT no cambia el orden. Se implementa con un `unordered_map` (consulta → respuesta) para buscar en tiempo constante y una `deque` con el orden de llegada (el frente es la más antigua).
+
+Ejecución real con `CACHE_SIZE=3` y la secuencia del enunciado (columnas `entradas` y `reemplazada` del campo `cache` del JSON):
+
+| Consulta | Resultado | Caché después (de la más antigua a la más nueva) | Expulsada |
+|---|---|---|---|
+| computador | MISS | computador | — |
+| sistema operativo | MISS | computador, sistema operativo | — |
+| memoria | MISS | computador, sistema operativo, memoria | — |
+| computador | **HIT** | computador, sistema operativo, memoria | — |
+| procesos | MISS | sistema operativo, memoria, procesos | computador |
+| computador | MISS | memoria, procesos, computador | sistema operativo |
+
+#### Proceso 3: `motor` (motor de búsqueda)
+
+1. **Al iniciar** carga **una sola vez** el índice invertido y el mapa de libros en memoria y los mantiene disponibles para todas las consultas. El índice queda en un `unordered_map<palabra, [(id, apariciones)]>`; el de los 63 libros (105.289 palabras) carga en unos 80 ms.
+2. **Por cada consulta** normaliza las palabras con la **misma función** que usó el generador del índice (`palabrasNormalizadas`, en `utils.h`). Las palabras repetidas en la consulta se cuentan una sola vez.
+3. **Score** (algoritmo base del enunciado): para cada libro, la **suma de las apariciones** de las palabras consultadas.
+4. **TOPK:** con `partial_sort` ordena solo los `TOPK` mejores, de mayor a menor score; en un empate gana el menor id. Si hay menos libros, devuelve solo los disponibles.
+5. **Nombre real:** traduce cada id a su nombre con el mapa de libros. Desde esta entrega, el generador del índice guarda en el mapa el **título real** (línea `Title:` de la cabecera de Project Gutenberg). Si un libro no la tiene, usa el nombre del archivo; es el caso de 2 de los 63 libros.
+
+Ejemplo real con `TOPK=3`, consulta `whale captain ship`:
+
+| Libro | whale | captain | ship | Score |
+|---|---|---|---|---|
+| Moby Dick, or The Whale | 1232 | 329 | 518 | **2079** |
+| Twenty Thousand Leagues under the Sea (slightly abridged) | 35 | 636 | 53 | **724** |
+| The Mysterious Island | 17 | 321 | 61 | **399** |
+
+#### Mensaje de respuesta (JSON)
+
+| Campo | Tipo | Descripción |
+|---|---|---|
+| `query` | texto | Consulta tal como se escribió |
+| `origen_respuesta` | texto | `CACHE` o `MOTOR_BUSQUEDA` |
+| `tiempo_cache_ms` | número | Tiempo de trabajo **propio** de la caché (buscar la clave y, en un MISS, guardar la respuesta), **sin** contar la espera al motor |
+| `tiempo_motor_ms` | número | Tiempo de procesamiento dentro del motor (normalizar, sumar scores, ordenar). `0` en un HIT |
+| `tiempo_total_ms` | número | Tiempo total percibido por el buscador: desde que envía la consulta hasta que recibe la respuesta (incluye los pipes) |
+| `topk` | entero | Máximo de resultados (`TOPK`) |
+| `respuesta` | arreglo | Libros ordenados: `libro` (nombre real) y `score` |
+| `cache` | objeto | **Campo adicional:** evento (`HIT`/`MISS`), capacidad, consultas guardadas y consulta expulsada (`null` si no hubo) |
+
+Todos los tiempos se miden con reloj monótono (`steady_clock`), en milisegundos con decimales, y **se miden de nuevo en cada consulta**: un HIT no reutiliza los tiempos guardados.
+
+**Respuesta desde el motor** (primera vez que se consulta; ejecución real):
+
+```json
+{
+  "query": "whale captain ship",
+  "origen_respuesta": "MOTOR_BUSQUEDA",
+  "tiempo_cache_ms": 0.013,
+  "tiempo_motor_ms": 0.038,
+  "tiempo_total_ms": 0.679,
+  "topk": 3,
+  "respuesta": [
+    {
+      "libro": "Moby Dick, or The Whale",
+      "score": 2079
+    },
+    {
+      "libro": "Twenty Thousand Leagues under the Sea (slightly abridged)",
+      "score": 724
+    },
+    {
+      "libro": "The Mysterious Island",
+      "score": 399
+    }
+  ],
+  "cache": {
+    "evento": "MISS",
+    "capacidad": 3,
+    "entradas": ["whale captain ship"],
+    "reemplazada": null
+  }
+}
+```
+
+**Respuesta desde la caché** (la misma consulta repetida): mismos resultados, el motor no se consulta y su tiempo es 0.
+
+```json
+{
+  "query": "whale captain ship",
+  "origen_respuesta": "CACHE",
+  "tiempo_cache_ms": 0.012,
+  "tiempo_motor_ms": 0,
+  "tiempo_total_ms": 0.281,
+  "topk": 3,
+  "respuesta": [
+    {
+      "libro": "Moby Dick, or The Whale",
+      "score": 2079
+    },
+    {
+      "libro": "Twenty Thousand Leagues under the Sea (slightly abridged)",
+      "score": 724
+    },
+    {
+      "libro": "The Mysterious Island",
+      "score": 399
+    }
+  ],
+  "cache": {
+    "evento": "HIT",
+    "capacidad": 3,
+    "entradas": ["whale captain ship"],
+    "reemplazada": null
+  }
+}
+```
+
+**Consulta sin resultados:** devuelve un arreglo vacío y ningún programa termina. En este ejemplo, como la caché estaba llena, la consulta expulsó a `love marriage`.
+
+```json
+{
+  "query": "xyz123",
+  "origen_respuesta": "MOTOR_BUSQUEDA",
+  "tiempo_cache_ms": 0.007,
+  "tiempo_motor_ms": 0.005,
+  "tiempo_total_ms": 0.488,
+  "topk": 3,
+  "respuesta": [],
+  "cache": {
+    "evento": "MISS",
+    "capacidad": 3,
+    "entradas": ["island treasure pirate", "quijote sancho", "xyz123"],
+    "reemplazada": "love marriage"
+  }
+}
+```
+
+#### Registro de consultas (log JSONL)
+
+El buscador agrega una línea JSON por consulta a `PATH_LOG_BUSCADOR`, con fecha y hora (con milisegundos), PID del buscador, consulta, origen, los tres tiempos, `TOPK` y cantidad de resultados. Extracto real:
+
+```text
+{"fecha":"2026-12-14 02:17:41.558","pid":16,"query":"whale captain ship","origen":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.013,"tiempo_motor_ms":0.038,"tiempo_total_ms":0.679,"topk":3,"cantidad_resultados":3}
+{"fecha":"2026-12-14 02:17:41.612","pid":16,"query":"whale captain ship","origen":"CACHE","tiempo_cache_ms":0.012,"tiempo_motor_ms":0,"tiempo_total_ms":0.281,"topk":3,"cantidad_resultados":3}
+{"fecha":"2026-12-14 02:17:42.211","pid":16,"query":"xyz123","origen":"MOTOR_BUSQUEDA","tiempo_cache_ms":0.007,"tiempo_motor_ms":0.005,"tiempo_total_ms":0.488,"topk":3,"cantidad_resultados":0}
+```
+
+#### Análisis de rendimiento de la caché (Python)
+
+Al cerrar el buscador, el menú ejecuta **automáticamente** `PYTHON_BIN PATH_ANALISIS_BUSCADOR PATH_LOG_BUSCADOR PATH_GRAFICOS_BUSCADOR`; no hay que correr Python a mano. El script `scripts/analisis_buscador.py`:
+
+1. valida cada línea del log (las inválidas se informan y se ignoran);
+2. agrupa las consultas y, para las que se respondieron **al menos una vez desde el motor y otra desde la caché**, calcula el tiempo total promedio de cada caso;
+3. guarda el gráfico `rendimiento_cache.png` en `PATH_GRAFICOS_BUSCADOR` (con `matplotlib` en modo `Agg`, **sin abrir ventanas**) y muestra un resumen.
+
+Resultado real de una sesión de 13 consultas con `CACHE_SIZE=3` (6 HIT y 7 MISS):
+
+```text
+Consultas          : 13  (lineas invalidas: 0)
+CACHE HIT / MISS   : 6 / 7  (tasa de acierto 46.2 %)
+Tiempo total prom. : motor 0.536 ms | cache 0.270 ms
+Consultas comparadas: 5
+  whale captain ship              motor     0.679 ms   cache    0.276 ms   (2.5x mas rapida)
+  quijote sancho                  motor     0.446 ms   cache    0.248 ms   (1.8x mas rapida)
+  vampire castle night            motor     0.711 ms   cache    0.268 ms   (2.7x mas rapida)
+  love marriage                   motor     0.479 ms   cache    0.274 ms   (1.7x mas rapida)
+  island treasure pirate          motor     0.502 ms   cache    0.278 ms   (1.8x mas rapida)
+Grafico guardado en: resultados/buscador/rendimiento_cache.png
+```
+
+![Rendimiento del buscador: motor vs caché](resultados/buscador/rendimiento_cache.png)
+
+**Interpretación:** responder desde la caché fue entre **1,7 y 2,7 veces más rápido**. El trabajo del motor es pequeño (0,005 a 0,04 ms), porque el índice ya está en memoria y solo se suman unas pocas listas. La mayor parte del tiempo de un MISS es la **comunicación entre procesos**: la consulta hace un viaje extra por los pipes entre la caché y el motor, y el motor debe ser planificado por el sistema operativo para responder. Un HIT se ahorra ese viaje. Los tiempos son de menos de 1 ms y varían entre ejecuciones según la carga del computador.
+
+#### Finalización controlada
+
+Al escribir `salir` (o con Ctrl+D o Ctrl+C):
+
+1. el buscador **cierra su pipe** hacia la caché;
+2. la caché lee **fin de archivo**, cierra su pipe hacia el motor y lo espera con `waitpid`;
+3. el motor lee fin de archivo, libera la memoria y termina con código 0;
+4. el buscador espera a la caché con `waitpid`, cierra el log y muestra un resumen (consultas, HIT, MISS y ubicación del log).
+
+Con Ctrl+C la señal llega a todo el grupo de procesos de la terminal. El menú la ignora mientras el buscador corre (y sigue funcionando después), y la caché y el motor también la ignoran. Solo el buscador la atiende, y cierra la cadena en orden. Si el motor muere a mitad de la sesión, la caché lo detecta (el pipe se cierra), avisa al buscador con `ERROR;...` y todo termina sin dejar procesos huérfanos.
 
 ### Carpeta de libros (`data/LIBROS`)
 
@@ -392,7 +644,13 @@ cp .env.example .env
 make
 ```
 
-`make` **genera desde el código fuente** cinco ejecutables: `bin/SistOpe`, `bin/admin`, `bin/multi`, `bin/servidor` y `bin/cliente`. No se presupone que haya binarios precompilados. `make clean` elimina objetos y esos ejecutables; después ejecutar `make` otra vez. `.env` es local y no se sube; `.env.example` incluye valores de ejemplo para las variables requeridas de cada tarea.
+`make` **genera desde el código fuente** ocho ejecutables: `bin/SistOpe`, `bin/admin`, `bin/multi`, `bin/servidor`, `bin/cliente`, `bin/buscador`, `bin/cache` y `bin/motor`. `make clean` elimina objetos y esos ejecutables; después ejecutar `make` otra vez.
+
+Los análisis en Python requieren **Python 3.8 o superior** (probado con 3.10.12) y las bibliotecas de `requirements.txt` (probado con matplotlib 3.10):
+
+```bash
+pip install -r requirements.txt
+``` `.env` es local y no se sube; `.env.example` incluye valores de ejemplo para las variables requeridas de cada tarea.
 
 ### 2.2 Menú principal
 
@@ -481,19 +739,44 @@ python3 tests/test_cliente_tcp.py
 
 `--corpus` compara el índice de los 63 libros con **1 y 4 workers**. `test_juego.cpp` comprueba reglas sin red; las pruebas Python cubren partida TCP, desconexiones, log y ensamblado de pantallas del cliente. Para regresión manual de Entrega 2, seguir [2.3](#23-regresión-de-opciones-anteriores).
 
+### 2.7 Usar el buscador (opción 9)
+
+```bash
+pip install -r requirements.txt     # una vez, para el gráfico de la caché
+./bin/SistOpe -u MaxAR -p 1001
+# 1) Elegir 8 para generar data/indice_invertido.idx y data/mapeo_libros.txt (si no existen)
+# 2) Elegir 9 y escribir consultas, por ejemplo:
+#      whale captain ship        -> MISS (lo responde el motor)
+#      whale captain ship        -> HIT  (lo responde la cache)
+#      xyz123                    -> respuesta vacia, el sistema sigue funcionando
+#      salir                     -> cierra buscador, cache y motor
+# 3) Al volver al menu se genera resultados/buscador/rendimiento_cache.png
+```
+
+Para ver la política FIFO con pocas consultas, usar `CACHE_SIZE=3`, que es el valor de `.env.example`. Las variables también se pueden cambiar para una sola ejecución:
+
+```bash
+CACHE_SIZE=100 TOPK=10 ./bin/SistOpe -u MaxAR -p 1001
+```
+
+Los tres programas también pueden ejecutarse por separado para probarlos. Por ejemplo, `./bin/motor` lee consultas desde el teclado y responde JSON en una línea, después de la línea `LISTO;...`.
+
 ### Estructura del proyecto
 
 Seguir las reglas de [`docs/convenciones.md`](docs/convenciones.md).
 
 ```text
-bin/          cinco ejecutables generados por make
-data/         usuarios/perfiles binarios, matrices de prueba, LIBROS/
-include/      headers, incluidos juego.h e indiceInvModule.h
-src/          menú, módulos, juego.cpp, servidor y cliente
+bin/          ocho ejecutables generados por make
+data/         usuarios/perfiles binarios, matrices de prueba, LIBROS/, índice, logs/
+include/      headers, incluidos juego.h, indiceInvModule.h y busqueda.h
+src/          menú, módulos, juego, servidor, cliente, buscador, cache y motor
+scripts/      análisis en Python (analisis_buscador.py)
+resultados/   gráficos generados por los análisis
 tests/        pruebas de índice y juego TCP
 docs/         enunciados y convenciones
 .env.example  plantilla de configuración
-Makefile      compilación de los cinco programas
+Makefile      compilación de los ocho programas
+requirements.txt  bibliotecas de Python para los análisis
 ```
 
 ---
@@ -514,11 +797,22 @@ Makefile      compilación de los cinco programas
 | `ADMIN_PERFIL` | Nombre de perfil con acceso exclusivo a opción 1. | `ADMIN` |
 | `N_THREADS` | Workers del índice; entero positivo sujeto al límite descrito en [1.3](#13-índice-invertido-paralelo). **Obligatoria para opción 8.** | — |
 | `INDICE_INVERTIDO_PATH` | Ruta de salida del índice. **Obligatoria para opción 8.** | — |
-| `MAPEO_LIBROS_PATH` | Ruta de salida `id;ruta`. **Obligatoria para opción 8.** | — |
+| `MAPEO_LIBROS_PATH` | Ruta de salida `id;nombre del libro`. **Obligatoria para opción 8**; el buscador (opción 9) la lee. | — |
 | `LOG_FILE` | Archivo de eventos en modo append. **Obligatoria para servidor.** | — |
 | `HOST` | IPv4 literal de destino del cliente. | `127.0.0.1` |
 | `PORT` | Puerto TCP, entero entre **1 y 65535**, usado por servidor y clientes. | `5000` |
 | `BIND_ADDR` | IPv4 literal de escucha del servidor. | `0.0.0.0` |
+| `CACHE_SIZE` | Máximo de consultas distintas guardadas en la caché del buscador; entero positivo. **Obligatoria para opción 9.** | — (ejemplo: 3) |
+| `TOPK` | Máximo de libros por respuesta del buscador; entero positivo. **Obligatoria para opción 9.** | — (ejemplo: 3) |
+| `PATH_BUSCADOR` | Programa buscador (proceso 1, interfaz). | `bin/buscador` |
+| `PATH_CACHE` | Programa caché (proceso 2). | `bin/cache` |
+| `PATH_MOTOR_BUSQUEDA` | Programa motor de búsqueda (proceso 3). | `bin/motor` |
+| `PATH_LOG_BUSCADOR` | Log de consultas en formato JSONL; su carpeta se crea si no existe. | `data/logs/buscador.jsonl` |
+| `PATH_ANALISIS_BUSCADOR` | Script de Python que analiza el log de consultas. | `scripts/analisis_buscador.py` |
+| `PATH_GRAFICOS_BUSCADOR` | Carpeta donde se guarda `rendimiento_cache.png` (se crea si no existe). | `resultados/buscador` |
+| `PYTHON_BIN` | Intérprete con el que el menú ejecuta los análisis en Python. | `python3` |
+
+El enunciado sugiere los nombres `PATH_INDICE_INVERTIDO` y `PATH_MAPA_LIBROS`; se mantienen `INDICE_INVERTIDO_PATH` y `MAPEO_LIBROS_PATH` de la Entrega 3 porque cumplen la misma función.
 
 `HOST`, `PORT` y `BIND_ADDR` se validan antes de iniciar el proceso de juego correspondiente. `LOG_FILE` no bloquea el menú, el índice ni el cliente; `N_THREADS` y las dos rutas del índice no bloquean las otras opciones del menú. Las carpetas padre de los archivos de salida deben existir y permitir escritura; el programa no crea directorios faltantes.
 
