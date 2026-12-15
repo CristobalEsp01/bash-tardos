@@ -37,6 +37,13 @@ struct Config {
     std::string graficosBuscador = "resultados/buscador";              // PATH_GRAFICOS_BUSCADOR
     std::string pythonBin   = "python3";            // PYTHON_BIN (interprete de los analisis)
 
+    // --- Analisis de rendimiento del indice (opcion 10) ---
+    std::string generadorIndiceBin  = "bin/indice";                       // PATH_GENERADOR_INDICE
+    std::string analisisRendimiento = "bin/rendimiento";                  // PATH_ANALISIS_RENDIMIENTO
+    std::string logRendimiento      = "data/logs/rendimiento_indice.csv"; // PATH_LOG_RENDIMIENTO
+    std::string pythonRendimiento   = "scripts/analisis_rendimiento.py";  // PATH_PYTHON_RENDIMIENTO
+    std::string graficosRendimiento = "resultados/rendimiento";           // PATH_GRAFICOS_RENDIMIENTO
+
     bool huboAdvertencias = false;
 };
 
@@ -62,5 +69,6 @@ bool validarArchivosIndiceLectura(const Config& cfg, std::string& error);
 bool validarConfigMotor(const Config& cfg, std::string& error, int* topk = nullptr);
 bool validarConfigCache(const Config& cfg, std::string& error, int* capacidad = nullptr);
 bool validarConfigBuscador(const Config& cfg, std::string& error);
+bool validarConfigRendimiento(const Config& cfg, std::string& error);
 
 #endif

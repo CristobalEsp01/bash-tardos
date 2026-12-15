@@ -396,6 +396,34 @@ bool publicarArchivosIndice(const std::string& mapeoTemporal,
     return true;
 }
 
+bool generarIndiceInvertido(const Config& cfg, int numeroThreads,
+                            std::size_t& cantidadLibros, std::string& error) {
+    error.clear();
+    cantidadLibros = 0;
+    try {
+        std::vector<Libro> libros;
+        if (!descubrirLibros(cfg.librosDir, libros, error)) {
+            return false;
+        }
+        const size_t limite = std::min<size_t>(256, std::max<size_t>(4, libros.size() * 4));
+        if (static_cast<size_t>(numeroThreads) > limite) {
+            error = "N_THREADS=" + std::to_string(numeroThreads) + " excede limite " +
+                    std::to_string(limite) + " para " + std::to_string(libros.size()) + " libros.";
+            return false;
+        }
+        Indice indice;
+        if (!ejecutarWorkers(libros, numeroThreads, indice, error) ||
+            !escribirResultados(cfg, libros, indice, error)) {
+            return false;
+        }
+        cantidadLibros = libros.size();
+        return true;
+    } catch (const std::exception& e) {
+        error = std::string("No se pudo crear indice: ") + e.what();
+        return false;
+    }
+}
+
 void crearIndiceInvertido(const Config& cfg) {
     limpiarPantalla();
     std::cout << "======================================\n"
@@ -405,28 +433,16 @@ void crearIndiceInvertido(const Config& cfg) {
     int numeroThreads = 0;
     if (!validarConfigIndice(cfg, error, &numeroThreads)) {
         std::cout << "[ERROR] Configuracion del indice: " << error << '\n';
-        pausar(); return;
+        pausar();
+        return;
     }
-    try {
-        std::vector<Libro> libros;
-        if (!descubrirLibros(cfg.librosDir, libros, error)) {
-            std::cout << "[ERROR] " << error << '\n'; pausar(); return;
-        }
-        const size_t limite = std::min<size_t>(256, std::max<size_t>(4, libros.size() * 4));
-        if (static_cast<size_t>(numeroThreads) > limite) {
-            std::cout << "[ERROR] N_THREADS=" << numeroThreads << " excede limite " << limite
-                      << " para " << libros.size() << " libros.\n";
-            pausar(); return;
-        }
-        Indice indice;
-        if (!ejecutarWorkers(libros, numeroThreads, indice, error) ||
-            !escribirResultados(cfg, libros, indice, error)) {
-            std::cout << "[ERROR] " << error << '\n'; pausar(); return;
-        }
-        std::cout << "Utilizando " << numeroThreads << " threads; " << libros.size()
-                  << " libros procesados.\nTarea finalizada con éxito.\n";
-    } catch (const std::exception& e) {
-        std::cout << "[ERROR] No se pudo crear indice: " << e.what() << '\n';
+    std::size_t cantidadLibros = 0;
+    if (!generarIndiceInvertido(cfg, numeroThreads, cantidadLibros, error)) {
+        std::cout << "[ERROR] " << error << '\n';
+        pausar();
+        return;
     }
+    std::cout << "Utilizando " << numeroThreads << " threads; " << cantidadLibros
+              << " libros procesados.\nTarea finalizada con éxito.\n";
     pausar("Presione ENTER para volver...");
 }

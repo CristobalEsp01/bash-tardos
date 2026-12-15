@@ -64,6 +64,11 @@ Config cargarConfiguracion(const string& rutaEnv) {
     resolver("PATH_ANALISIS_BUSCADOR", cfg.analisisBuscador);
     resolver("PATH_GRAFICOS_BUSCADOR", cfg.graficosBuscador);
     resolver("PYTHON_BIN", cfg.pythonBin);
+    resolver("PATH_GENERADOR_INDICE", cfg.generadorIndiceBin);
+    resolver("PATH_ANALISIS_RENDIMIENTO", cfg.analisisRendimiento);
+    resolver("PATH_LOG_RENDIMIENTO", cfg.logRendimiento);
+    resolver("PATH_PYTHON_RENDIMIENTO", cfg.pythonRendimiento);
+    resolver("PATH_GRAFICOS_RENDIMIENTO", cfg.graficosRendimiento);
 
     string puerto = "5000";
     resolver("PORT", puerto);
@@ -388,4 +393,58 @@ bool validarConfigBuscador(const Config& cfg, string& error) {
     if (!padre.empty()) fs::create_directories(padre, ec);
     if (ec) { error = "PATH_LOG_BUSCADOR: no se pudo crear la carpeta " + padre.string(); return false; }
     return validarRutaSalida(cfg.logBuscador, "PATH_LOG_BUSCADOR", error, false);
+}
+
+// ========================================================
+// Analisis de rendimiento del indice invertido (opcion 10)
+// ========================================================
+
+bool validarConfigRendimiento(const Config& cfg, string& error) {
+    error.clear();
+    if (!validarEjecutable(cfg.analisisRendimiento, "PATH_ANALISIS_RENDIMIENTO", error) ||
+        !validarEjecutable(cfg.generadorIndiceBin, "PATH_GENERADOR_INDICE", error)) {
+        return false;
+    }
+
+    Config copia = cfg;
+    copia.nThreads = "1";
+    if (!validarConfigIndice(copia, error)) {
+        return false;
+    }
+
+    if (cfg.logRendimiento.empty()) {
+        error = "PATH_LOG_RENDIMIENTO no puede estar vacia.";
+        return false;
+    }
+    error_code ec;
+    const bool enlace = fs::is_symlink(cfg.logRendimiento, ec);
+    if (ec && ec != std::errc::no_such_file_or_directory) {
+        error = "No se pudo inspeccionar PATH_LOG_RENDIMIENTO: " + ec.message();
+        return false;
+    }
+    if (enlace) {
+        error = "PATH_LOG_RENDIMIENTO no puede ser un enlace simbolico.";
+        return false;
+    }
+    const fs::path padreLog = fs::path(cfg.logRendimiento).parent_path();
+    if (!padreLog.empty()) {
+        fs::create_directories(padreLog, ec);
+        if (ec) {
+            error = "PATH_LOG_RENDIMIENTO: no se pudo crear la carpeta " + padreLog.string();
+            return false;
+        }
+    }
+    if (!validarRutaSalida(cfg.logRendimiento, "PATH_LOG_RENDIMIENTO", error, false)) {
+        return false;
+    }
+
+    if (cfg.pythonRendimiento.empty() || !fs::is_regular_file(cfg.pythonRendimiento, ec)) {
+        error = "PATH_PYTHON_RENDIMIENTO no existe o no es un archivo: " + cfg.pythonRendimiento;
+        return false;
+    }
+    if (cfg.graficosRendimiento.empty()) {
+        error = "PATH_GRAFICOS_RENDIMIENTO no puede estar vacia.";
+        return false;
+    }
+    return true;
 }

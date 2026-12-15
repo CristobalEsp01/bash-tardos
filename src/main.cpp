@@ -314,6 +314,30 @@ static void opcionBuscador(const Sesion& s) {
     pausar();
 }
 
+
+// ---------------------------------------------------------------------
+// Opcion 10: Analisis de rendimiento del indice invertido (Parte 2A)
+// ---------------------------------------------------------------------
+static void opcionAnalisisRendimiento(const Sesion& s) {
+    limpiarPantalla();
+    cout << "=================================================\n";
+    cout << "   ANALISIS DE RENDIMIENTO DEL INDICE INVERTIDO\n";
+    cout << "=================================================\n";
+
+    string error;
+    if (!validarConfigRendimiento(s.cfg, error)) {
+        cout << "[ERROR] " << error << "\n";
+        pausar();
+        return;
+    }
+
+    const int codigo = ejecutarPrograma({s.cfg.analisisRendimiento});
+    if (codigo != 0) {
+        cout << "\nEl analisis de rendimiento termino con errores (codigo " << codigo << ").\n";
+    }
+    pausar();
+}
+
 // ---------------------------------------------------------------------
 // Opcion 5: f(x) = x^2 + 2x + 8 con numeros reales y opcion VOLVER
 // ---------------------------------------------------------------------
@@ -425,7 +449,7 @@ static void menuPrincipal(const Sesion& s) {
                 break;
             }
             case 9: opcionBuscador(s); break;
-            case 10:
+            case 10: opcionAnalisisRendimiento(s); break;
             case 11:
                 aviso = "Opcion " + to_string(opcion) + " en construccion (Entrega 4, Parte 2).";
                 break;
