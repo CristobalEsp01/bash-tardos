@@ -15,6 +15,8 @@ TARGET_CLIENTE = $(BIN_DIR)/cliente
 TARGET_BUSCADOR = $(BIN_DIR)/buscador
 TARGET_CACHE    = $(BIN_DIR)/cache
 TARGET_MOTOR    = $(BIN_DIR)/motor
+TARGET_INDICE      = $(BIN_DIR)/indice
+TARGET_RENDIMIENTO = $(BIN_DIR)/rendimiento
 
 COMMON  = config.cpp userModule.cpp profileModule.cpp
 SRC_MAIN  = main.cpp palindromoModule.cpp conteoTextoModule.cpp conteoArchModule.cpp $(COMMON) indiceInvModule.cpp
@@ -30,11 +32,13 @@ OBJ_CLIENTE = $(OBJ_DIR)/cliente.o $(OBJ_DIR)/config.o
 OBJ_BUSCADOR = $(OBJ_DIR)/buscador.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
 OBJ_CACHE    = $(OBJ_DIR)/cache.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
 OBJ_MOTOR    = $(OBJ_DIR)/motor.o $(OBJ_DIR)/busqueda.o $(OBJ_DIR)/config.o
+OBJ_INDICE      = $(OBJ_DIR)/indice.o $(OBJ_DIR)/indiceInvModule.o $(OBJ_DIR)/config.o
+OBJ_RENDIMIENTO = $(OBJ_DIR)/rendimiento.o $(OBJ_DIR)/config.o
 
 .PHONY: all clean run
 
 all: $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE) \
-     $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR)
+     $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR) $(TARGET_INDICE) $(TARGET_RENDIMIENTO)
 
 $(TARGET_MAIN): $(OBJ_MAIN) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
@@ -60,6 +64,12 @@ $(TARGET_CACHE): $(OBJ_CACHE) | $(BIN_DIR)
 $(TARGET_MOTOR): $(OBJ_MOTOR) | $(BIN_DIR)
 	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
 
+$(TARGET_INDICE): $(OBJ_INDICE) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)
+
+$(TARGET_RENDIMIENTO): $(OBJ_RENDIMIENTO) | $(BIN_DIR)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(LDFLAGS)	
+
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp $(wildcard include/*.h) $(wildcard src/*.h) | $(OBJ_DIR)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
@@ -72,4 +82,4 @@ run: all
 
 clean:
 	rm -rf $(OBJ_DIR) $(TARGET_MAIN) $(TARGET_ADMIN) $(TARGET_MULTI) $(TARGET_SERVIDOR) $(TARGET_CLIENTE) \
-	      $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR)
+	      $(TARGET_BUSCADOR) $(TARGET_CACHE) $(TARGET_MOTOR) $(TARGET_INDICE) $(TARGET_RENDIMIENTO)
