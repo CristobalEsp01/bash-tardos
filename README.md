@@ -18,7 +18,7 @@
 - **Entrega 1:** módulo **Administración de Usuarios y Perfiles** (crear, listar y eliminar usuarios y perfiles guardados en `USUARIOS.txt` y `PERFILES.txt`, usando `struct`).
 - **Entrega 2:** **MENÚ PRINCIPAL** con autenticación de usuarios, argumentos de ejecución, permisos por perfil, matrices, juego y operaciones de texto.
 - **Entrega 3:** índice invertido paralelo con `pthread` y semáforos; juego multijugador mediante sockets TCP.
-- **Entrega 4 (actual):** buscador con memoria caché (tres procesos comunicados por pipes, log JSONL y análisis en Python). En desarrollo: análisis de rendimiento del índice (opción 10) y estadísticas del juego (opción 11). Las opciones anteriores siguen disponibles.
+- **Entrega 4 (actual):** buscador con memoria caché (tres procesos comunicados por pipes, log JSONL y análisis en Python, opción 9) y análisis de rendimiento paralelo del índice invertido (coordinador C++, log CSV y gráficos en Python, opción 10). En desarrollo: estadísticas del juego (opción 11). Las opciones anteriores siguen disponibles.
 
 ### Funcionalidades del MENÚ PRINCIPAL
 
@@ -36,7 +36,7 @@ Al iniciar, el sistema autentica al usuario con `-u` y `-p`. La interfaz muestra
 | 7 | Conteo sobre archivo | Pide la ruta de un archivo y realiza el mismo conteo de la opción 6. |
 | 8 | Crear índice invertido | Procesa los libros `.txt` de `LIBROS_DIR` con `N_THREADS` workers y genera índice y mapeo de IDs. |
 | 9 | Buscador SistOpe | Busca libros por palabras: buscador → caché → motor de búsqueda, tres procesos comunicados por pipes (ver sección 1.4). |
-| 10 | Análisis de rendimiento del índice invertido | *En construcción (Entrega 4, Parte 2A).* |
+| 10 | Análisis de rendimiento del índice invertido | Ejecuta automáticamente el generador del índice con `1, 2, 4, 8 y 16` threads, registra tiempos y genera gráficos en Python (ver sección 1.5). |
 | 11 | Estadísticas del juego multiplayer | *En construcción (Entrega 4, Parte 2B).* |
 
 ### Permisos por perfil
@@ -95,9 +95,9 @@ Largos máximos: nombre 49 caracteres; username, password y perfil 19 caracteres
 
 1. El menú pide la ruta del archivo A, la del archivo B y el separador. Si el usuario escribe una ruta relativa (`data/test_matrices/A.txt`), el menú la convierte en ruta completa, porque `multi` solo acepta rutas completas.
 2. El menú ejecuta `multi` con llamadas a sistema:
-   - `fork()` crea un proceso hijo, copia del menú;
-   - `execv()` reemplaza ese hijo por el programa `bin/multi` (ruta `MULTI_BIN` del `.env`) y le pasa los argumentos;
-   - `waitpid()` deja al menú esperando hasta que `multi` termine.
+  - `fork()` crea un proceso hijo, copia del menú;
+  - `execv()` reemplaza ese hijo por el programa `bin/multi` (ruta `MULTI_BIN` del `.env`) y le pasa los argumentos;
+  - `waitpid()` deja al menú esperando hasta que `multi` termine.
 3. Al terminar, el menú lee el **código de salida** de `multi`. Si es distinto de 0, muestra "La multiplicacion no se pudo realizar (codigo N)".
 
 `multi` hereda la terminal del menú, así que escribe directamente en la misma pantalla.
@@ -157,10 +157,10 @@ El archivo se lee **línea por línea**. Para cada línea:
 1. Se quita el `\r` final (Windows). Si la línea queda vacía, se salta.
 2. Se divide la línea en elementos usando el separador.
 3. Para cada elemento:
-   - se quitan los espacios de los extremos;
-   - si quedó vacío, es un error: separador repetido (`1##2`) o al inicio de la línea;
-   - se valida con `esNumero`: signo opcional, solo dígitos y como máximo un punto, con al menos un dígito;
-   - se convierte a `double` con `stod`. Si el número es tan grande que no cabe en un `double`, es un error.
+  - se quitan los espacios de los extremos;
+  - si quedó vacío, es un error: separador repetido (`1##2`) o al inicio de la línea;
+  - se valida con `esNumero`: signo opcional, solo dígitos y como máximo un punto, con al menos un dígito;
+  - se convierte a `double` con `stod`. Si el número es tan grande que no cabe en un `double`, es un error.
 4. Si la línea termina con el separador (`1#2#`), es un error: falta un elemento.
 5. La fila debe tener **la misma cantidad de columnas que la primera fila**. Si no, es un error que indica la línea y las columnas encontradas.
 
@@ -613,6 +613,73 @@ Al escribir `salir` (o con Ctrl+D o Ctrl+C):
 
 Con Ctrl+C la señal llega a todo el grupo de procesos de la terminal. El menú la ignora mientras el buscador corre (y sigue funcionando después), y la caché y el motor también la ignoran. Solo el buscador la atiende, y cierra la cadena en orden. Si el motor muere a mitad de la sesión, la caché lo detecta (el pipe se cierra), avisa al buscador con `ERROR;...` y todo termina sin dejar procesos huérfanos.
 
+### 1.5 Análisis de rendimiento del índice invertido (opción 10)
+
+La opción **10** incorpora una capa de observabilidad automatizada sobre la construcción paralela del índice invertido (opción 8), ejecutando experimentos controlados para distintas cantidades de hilos y generando gráficos de rendimiento mediante Python sin intervención manual.
+
+#### Arquitectura y flujo de ejecución
+
+```text
+                   fork + execv              fork + execv + pipe (stdout)
+  bin/SistOpe ───────────────────► bin/rendimiento ─────────────────────────► bin/indice
+  (menú, opción 10)                coordinador C++                            generador índice
+                                   CANT_THREADS = {1,2,4,8,16}                (indiceInvModule)
+                                       │                                           │
+                                       ├──► data/logs/rendimiento_indice.csv       ▼
+                                       │    (id;inicio;termino;threads;libros;tiempo_s)  data/indice_invertido.idx
+                                       │                                           data/mapeo_libros.txt
+                                       └──► python3 scripts/analisis_rendimiento.py
+                                                │
+                                                ▼
+                                            resultados/rendimiento/
+                                            ├── 01_tiempo_vs_threads.png
+                                            ├── 02_speedup_vs_threads.png
+                                            └── 03_productividad_vs_threads.png
+```
+
+- **Generador independiente (`bin/indice`, `src/indice.cpp`):** reutiliza exactamente la misma lógica paralela de `indiceInvModule.cpp` (`pthread` + semáforos POSIX), pero sin interfaz interactiva ni pausas por teclado, leyendo `N_THREADS` desde el entorno e informando `LIBROS=<N>` al coordinador.
+- **Coordinador (`bin/rendimiento`, `src/rendimiento.cpp`):** valida ejecutables y rutas, recorre secuencialmente `CANT_THREADS = {1, 2, 4, 8, 16}`, fija `N_THREADS` mediante `setenv()`, lanza `bin/indice` con `fork()` + `execv()`, espera su término con `waitpid()` antes de pasar a la siguiente configuración y mide cada ejecución con reloj monótono (`std::chrono::steady_clock`).
+- **Condiciones invariantes:** todas las corridas procesan el mismo conjunto de **63 libros** (`data/LIBROS`), en el mismo equipo, con el mismo algoritmo y formato de salida; únicamente varía `N_THREADS`.
+
+#### Registro de ejecuciones (`PATH_LOG_RENDIMIENTO`)
+
+Cada ejecución añade una fila separada por `;` con identificador, marcas de fecha/hora de inicio y término, cantidad de threads, libros procesados y tiempo total en segundos. Extracto de ejecución real:
+
+```text
+id;inicio;termino;threads;libros;tiempo_s
+1;2026-12-14 16:00:36;2026-12-14 16:00:40;1;63;3.828968
+2;2026-12-14 16:00:40;2026-12-14 16:00:42;2;63;2.048624
+3;2026-12-14 16:00:42;2026-12-14 16:00:43;4;63;1.286140
+4;2026-12-14 16:00:43;2026-12-14 16:00:44;8;63;1.108264
+5;2026-12-14 16:00:44;2026-12-14 16:00:45;16;63;1.172007
+```
+
+#### Análisis y gráficos en Python (`scripts/analisis_rendimiento.py`)
+
+Al finalizar las 5 ejecuciones, `bin/rendimiento` invoca automáticamente `PYTHON_BIN PATH_PYTHON_RENDIMIENTO PATH_LOG_RENDIMIENTO PATH_GRAFICOS_RENDIMIENTO`. El script usa `matplotlib` con backend `Agg` (sin abrir ventanas) y exporta tres gráficos en `PATH_GRAFICOS_RENDIMIENTO`:
+
+1. **`01_tiempo_vs_threads.png` (obligatorio):** tiempo total de construcción ($T_p$, en segundos) frente a la cantidad de threads ($p$), destacando el punto de menor tiempo.
+2. **`02_speedup_vs_threads.png` (complementario):** aceleración real $S_p = T_1 / T_p$ comparada con el speedup lineal ideal ($S_p = p$).
+3. **`03_productividad_vs_threads.png` (complementario):** productividad del sistema medida como $\text{libros} / T_p$ (libros procesados por segundo).
+
+Resultados obtenidos sobre el corpus completo (63 libros, ~62 MB):
+
+| Threads ($p$) | Libros | Tiempo total $T_p$ (s) | Speedup ($T_1 / T_p$) | Productividad (libros/s) |
+|---:|---:|---:|---:|---:|
+| 1 | 63 | 3.8290 | 1.00x | 16.45 |
+| 2 | 63 | 2.0486 | 1.87x | 30.75 |
+| 4 | 63 | 1.2861 | 2.98x | 48.98 |
+| **8** | **63** | **1.1083** | **3.45x** | **56.85** |
+| 16 | 63 | 1.1720 | 3.27x | 53.75 |
+
+![Rendimiento del índice invertido: Tiempo vs. Threads](resultados/rendimiento/01_tiempo_vs_threads.png)
+
+![Aceleración (Speedup) del índice invertido](resultados/rendimiento/02_speedup_vs_threads.png)
+
+![Productividad del índice invertido por cantidad de threads](resultados/rendimiento/03_productividad_vs_threads.png)
+
+**Interpretación:** al pasar de 1 a 2 y 4 threads, el tiempo cae de **3,829 s** a **2,049 s** (`1,87x`) y **1,286 s** (`2,98x`), mostrando un escalamiento cercano al ideal porque cada worker tokeniza y cuenta su libro en un mapa local fuera de la sección crítica. El mejor rendimiento se alcanza con **8 threads** (**1,108 s**, speedup de **3,45x** y **56,85 libros/s**). Con **16 threads** el tiempo sube levemente a **1,172 s** (`3,27x`), comportamiento esperado por la Ley de Amdahl y por la sobrecarga de planificación del sistema operativo (cambios de contexto), la contención en el semáforo `mutexIndice` al fusionar los conteos locales y el cuello de botella de entrada/salida en disco y escritura secuencial del archivo `.idx` final.
+
 ### Carpeta de libros (`data/LIBROS`)
 
 `data/LIBROS` contiene **más de 50 MB (≈ 62 MB, 63 libros)** en formato `.txt` (UTF-8), organizados por género. Se pueden usar en las opciones 6 y 7.
@@ -638,13 +705,13 @@ Fuente: Project Gutenberg (dominio público).
 Usar **Linux o WSL**, `g++` con C++17, GNU `make`, Bash y Python 3 para las pruebas. Ejecutar desde la **raíz del proyecto**, porque las rutas relativas de `.env` y los datos se interpretan desde el directorio de trabajo.
 
 ```bash
-git clone https://github.com/CristobalEsp01/bash-tardos.git
+git clone [https://github.com/CristobalEsp01/bash-tardos.git](https://github.com/CristobalEsp01/bash-tardos.git)
 cd bash-tardos
 cp .env.example .env
 make
 ```
 
-`make` **genera desde el código fuente** ocho ejecutables: `bin/SistOpe`, `bin/admin`, `bin/multi`, `bin/servidor`, `bin/cliente`, `bin/buscador`, `bin/cache` y `bin/motor`. `make clean` elimina objetos y esos ejecutables; después ejecutar `make` otra vez.
+`make` **genera desde el código fuente** diez ejecutables: `bin/SistOpe`, `bin/admin`, `bin/multi`, `bin/servidor`, `bin/cliente`, `bin/buscador`, `bin/cache`, `bin/motor`, `bin/indice` y `bin/rendimiento`. `make clean` elimina objetos y esos ejecutables; después ejecutar `make` otra vez.
 
 Los análisis en Python requieren **Python 3.8 o superior** (probado con 3.10.12) y las bibliotecas de `requirements.txt` (probado con matplotlib 3.10):
 
@@ -761,21 +828,32 @@ CACHE_SIZE=100 TOPK=10 ./bin/SistOpe -u MaxAR -p 1001
 
 Los tres programas también pueden ejecutarse por separado para probarlos. Por ejemplo, `./bin/motor` lee consultas desde el teclado y responde JSON en una línea, después de la línea `LISTO;...`.
 
+### 2.8 Ejecutar el análisis de rendimiento del índice (opción 10)
+
+Con `.env` configurado y los binarios compilados con `make`:
+
+```bash
+./bin/SistOpe -u MaxAR -p 1001
+# Elegir 10: Analisis de rendimiento del indice invertido
+```
+
+El coordinador ejecuta automáticamente el generador con `1, 2, 4, 8 y 16` threads, guarda el log en `PATH_LOG_RENDIMIENTO` (`data/logs/rendimiento_indice.csv`), invoca `scripts/analisis_rendimiento.py` y guarda los tres gráficos PNG en `PATH_GRAFICOS_RENDIMIENTO` (`resultados/rendimiento/`). También puede ejecutarse directamente sin el menú mediante `./bin/rendimiento`.
+
 ### Estructura del proyecto
 
 Seguir las reglas de [`docs/convenciones.md`](docs/convenciones.md).
 
 ```text
-bin/          ocho ejecutables generados por make
+bin/          diez ejecutables generados por make
 data/         usuarios/perfiles binarios, matrices de prueba, LIBROS/, índice, logs/
 include/      headers, incluidos juego.h, indiceInvModule.h y busqueda.h
-src/          menú, módulos, juego, servidor, cliente, buscador, cache y motor
-scripts/      análisis en Python (analisis_buscador.py)
-resultados/   gráficos generados por los análisis
+src/          menú, módulos, juego, servidor, cliente, buscador, cache, motor, indice y rendimiento
+scripts/      análisis en Python (analisis_buscador.py, analisis_rendimiento.py)
+resultados/   gráficos generados por los análisis (buscador/, rendimiento/)
 tests/        pruebas de índice y juego TCP
 docs/         enunciados y convenciones
 .env.example  plantilla de configuración
-Makefile      compilación de los ocho programas
+Makefile      compilación de los diez programas
 requirements.txt  bibliotecas de Python para los análisis
 ```
 
@@ -810,7 +888,12 @@ requirements.txt  bibliotecas de Python para los análisis
 | `PATH_LOG_BUSCADOR` | Log de consultas en formato JSONL; su carpeta se crea si no existe. | `data/logs/buscador.jsonl` |
 | `PATH_ANALISIS_BUSCADOR` | Script de Python que analiza el log de consultas. | `scripts/analisis_buscador.py` |
 | `PATH_GRAFICOS_BUSCADOR` | Carpeta donde se guarda `rendimiento_cache.png` (se crea si no existe). | `resultados/buscador` |
-| `PYTHON_BIN` | Intérprete con el que el menú ejecuta los análisis en Python. | `python3` |
+| `PATH_GENERADOR_INDICE` | Programa generador del índice sin interfaz interactiva usado por el coordinador. | `bin/indice` |
+| `PATH_ANALISIS_RENDIMIENTO` | Programa coordinador de análisis de rendimiento (opción 10). | `bin/rendimiento` |
+| `PATH_LOG_RENDIMIENTO` | Archivo CSV donde el coordinador registra los tiempos de cada ejecución. | `data/logs/rendimiento_indice.csv` |
+| `PATH_PYTHON_RENDIMIENTO` | Script de Python que procesa el log de rendimiento y genera los gráficos. | `scripts/analisis_rendimiento.py` |
+| `PATH_GRAFICOS_RENDIMIENTO` | Carpeta donde se guardan los gráficos PNG de rendimiento (se crea si no existe). | `resultados/rendimiento` |
+| `PYTHON_BIN` | Intérprete con el que el menú y el coordinador ejecutan los análisis en Python. | `python3` |
 
 El enunciado sugiere los nombres `PATH_INDICE_INVERTIDO` y `PATH_MAPA_LIBROS`; se mantienen `INDICE_INVERTIDO_PATH` y `MAPEO_LIBROS_PATH` de la Entrega 3 porque cumplen la misma función.
 
