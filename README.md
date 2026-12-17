@@ -988,20 +988,81 @@ Cada cliente pide un nombre. Antes de conectar el cuarto, el primero puede envia
 
 Para jugar en otra máquina, configurar `BIND_ADDR` con una IPv4 de escucha del servidor y `HOST` con la IPv4 alcanzable de esa máquina; ambos deben usar el mismo `PORT`.
 
-### 2.6 Pruebas automatizadas
+### 2.6 Pruebas y verificación
 
-Ejecutar en Linux/WSL desde la raíz. El script de índice compila su propio ejecutable temporal; las pruebas TCP usan los binarios generados por `make`.
+Ejecutar en Linux/WSL desde la raíz, después de `make`. Para no modificar los logs y gráficos de evidencia del repositorio, las pruebas guardan sus logs en `/tmp` cambiando la variable de entorno solo para ese comando.
+
+**1. Política FIFO de la caché** (la secuencia del enunciado, con capacidad 3):
 
 ```bash
-make
-bash tests/run_indice.sh
-bash tests/run_indice.sh --corpus
-bash tests/run_juego.sh
-python3 tests/test_juego_tcp.py
-python3 tests/test_cliente_tcp.py
+export PATH_LOG_BUSCADOR=/tmp/buscador_prueba.jsonl
+printf "computador\nsistema operativo\nmemoria\ncomputador\nprocesos\ncomputador\nsalir\n" \
+  | CACHE_SIZE=3 ./bin/buscador | grep -E '"origen_respuesta"|"reemplazada"'
 ```
 
-`--corpus` compara el índice de los 63 libros con **1 y 4 workers**. `test_juego.cpp` comprueba reglas sin red; las pruebas Python cubren partida TCP, desconexiones, log y ensamblado de pantallas del cliente. Para regresión manual de Entrega 2, seguir [2.3](#23-regresión-de-opciones-anteriores).
+Resultado esperado, en orden: `MOTOR_BUSQUEDA` ×3, `CACHE` (HIT), `MOTOR_BUSQUEDA` con `"reemplazada": "computador"` y `MOTOR_BUSQUEDA` con `"reemplazada": "sistema operativo"`.
+
+**2. HIT, MISS y consulta sin resultados:**
+
+```bash
+printf "whale captain ship\nwhale captain ship\nxyz123\nsalir\n" | ./bin/buscador \
+  | grep -E '"origen_respuesta"|"tiempo_motor_ms"|"libro"|Ningun|Consultas'
+```
+
+Resultado esperado:
+- La primera consulta viene del motor, con Moby Dick en primer lugar.
+- La repetición viene de `CACHE`, con `"tiempo_motor_ms": 0` y los mismos libros.
+- `xyz123` responde `"respuesta": []` y el buscador sigue funcionando.
+- Al final aparece `Consultas realizadas: 3 (CACHE HIT: 1, MISS: 2)`.
+
+**3. Validación de la configuración del buscador** (cada comando termina con código 2 y no lanza los procesos):
+
+```bash
+echo salir | CACHE_SIZE=0 ./bin/buscador
+echo salir | TOPK=abc ./bin/buscador
+echo salir | INDICE_INVERTIDO_PATH=/no/existe.idx ./bin/buscador
+```
+
+```text
+[ERROR] Configuracion del buscador: CACHE_SIZE debe ser un entero positivo (valor actual: '0').
+[ERROR] Configuracion del buscador: TOPK debe ser un entero positivo (valor actual: 'abc').
+[ERROR] Configuracion del buscador: INDICE_INVERTIDO_PATH: no existe el archivo /no/existe.idx. Genere el indice con la opcion 8 (Crear indice invertido).
+```
+
+**4. Análisis de la caché con el log de las pruebas anteriores:**
+
+```bash
+python3 scripts/analisis_buscador.py /tmp/buscador_prueba.jsonl /tmp/graficos_buscador
+```
+
+**5. Partidas automáticas del juego** (servidor y clientes reales; requiere `pip install pexpect`):
+
+```bash
+export PATH_LOG_JUEGO=/tmp/juego_prueba.log
+python3 scripts/jugar_partidas.py --partidas 2 --desconexion
+python3 scripts/estadisticas_juego.py /tmp/juego_prueba.log /tmp/graficos_juego
+```
+
+Resultado esperado:
+- Se juegan 2 partidas: la segunda termina cuando un jugador abandona en la ronda 2.
+- El log de prueba empieza con el encabezado `id_partida;fecha_hora;...`.
+- Las estadísticas informan `Partidas: 2 (finalizadas: 2, interrumpidas por abandono: 1, ...)` y `6 de 6 calculadas`, y advierten que se recomiendan al menos 10 partidas.
+
+**6. Log del juego inexistente:**
+
+```bash
+python3 scripts/estadisticas_juego.py /no/existe.log /tmp/g    # [ERROR] No existe el log del juego (código 2)
+```
+
+Desde el menú, la opción 11 hace la misma validación antes de lanzar Python.
+
+**7. Rendimiento del índice:** `./bin/rendimiento` ejecuta las 5 configuraciones (1 a 16 threads) en alrededor de un minuto. Sobrescribe `PATH_LOG_RENDIMIENTO` y los gráficos de `PATH_GRAFICOS_RENDIMIENTO`; para no tocar los de evidencia, se pueden redirigir:
+
+```bash
+PATH_LOG_RENDIMIENTO=/tmp/rendimiento.csv PATH_GRAFICOS_RENDIMIENTO=/tmp/graficos_rendimiento ./bin/rendimiento
+```
+
+**8. Opciones anteriores:** seguir la regresión manual de [2.3](#23-regresión-de-opciones-anteriores) (palíndromo, f(x), conteos, matrices y administración).
 
 ### 2.7 Usar el buscador (opción 9)
 
@@ -1066,7 +1127,6 @@ include/      headers, incluidos juego.h, indiceInvModule.h y busqueda.h
 src/          menú, módulos, juego, servidor, cliente, buscador, cache, motor, indice y rendimiento
 scripts/      Python: analisis_buscador.py, analisis_rendimiento.py, estadisticas_juego.py y jugar_partidas.py
 resultados/   gráficos generados por los análisis (buscador/, rendimiento/, estadisticas_juego/)
-tests/        pruebas de índice y juego TCP
 docs/         enunciados y convenciones
 .env.example  plantilla de configuración
 Makefile      compilación de los diez programas
