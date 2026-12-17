@@ -18,7 +18,7 @@
 - **Entrega 1:** módulo **Administración de Usuarios y Perfiles** (crear, listar y eliminar usuarios y perfiles guardados en `USUARIOS.txt` y `PERFILES.txt`, usando `struct`).
 - **Entrega 2:** **MENÚ PRINCIPAL** con autenticación de usuarios, argumentos de ejecución, permisos por perfil, matrices, juego y operaciones de texto.
 - **Entrega 3:** índice invertido paralelo con `pthread` y semáforos; juego multijugador mediante sockets TCP.
-- **Entrega 4 (actual):** buscador con memoria caché (tres procesos comunicados por pipes, log JSONL y análisis en Python, opción 9) y análisis de rendimiento paralelo del índice invertido (coordinador C++, log CSV y gráficos en Python, opción 10). En desarrollo: estadísticas del juego (opción 11). Las opciones anteriores siguen disponibles.
+- **Entrega 4 (actual):** buscador con memoria caché (tres procesos comunicados por pipes, log JSONL y análisis en Python, opción 9) análisis de rendimiento paralelo del índice invertido (coordinador C++, log CSV y gráficos en Python, opción 10) y estadísticas del juego multiplayer a partir de partidas reales (log con `id_partida` y seis gráficos en Python, opción 11). Las opciones anteriores siguen disponibles.
 
 ### Funcionalidades del MENÚ PRINCIPAL
 
@@ -37,7 +37,66 @@ Al iniciar, el sistema autentica al usuario con `-u` y `-p`. La interfaz muestra
 | 8 | Crear índice invertido | Procesa los libros `.txt` de `LIBROS_DIR` con `N_THREADS` workers y genera índice y mapeo de IDs. |
 | 9 | Buscador SistOpe | Busca libros por palabras: buscador → caché → motor de búsqueda, tres procesos comunicados por pipes (ver sección 1.4). |
 | 10 | Análisis de rendimiento del índice invertido | Ejecuta automáticamente el generador del índice con `1, 2, 4, 8 y 16` threads, registra tiempos y genera gráficos en Python (ver sección 1.5). |
-| 11 | Estadísticas del juego multiplayer | *En construcción (Entrega 4, Parte 2B).* |
+| 11 | Estadísticas del juego multiplayer | Procesa el log del juego con Python y genera seis estadísticas con sus gráficos (ver sección 1.6). |
+
+### Arquitectura general
+
+Todos los programas C++ son procesos independientes. El menú los lanza con `fork()` + `execv()` y los espera con `waitpid()`. Los análisis en Python también se lanzan desde C++ (el buscador y el coordinador al terminar, y la opción 11 directamente), así que nunca hay que ejecutar Python a mano. Los análisis guardan sus gráficos como PNG, sin abrir ventanas. Cada flecha numerada del menú es un proceso hijo lanzado con `fork` + `execv` (`execvp` para Python en la opción 11), salvo la opción 8, que crea el índice con threads dentro del mismo menú.
+
+```mermaid
+flowchart LR
+    ENV[(".env")] --> MENU
+    MENU["bin/SistOpe<br/>MENÚ PRINCIPAL"]
+
+    subgraph E1["Opciones 1 y 2"]
+        ADMIN["bin/admin"] <--> BIN[("USUARIOS.txt · PERFILES.txt<br/>(structs binarios)")]
+        MULTI["bin/multi"]
+    end
+
+    subgraph JUEGO["Opciones 3 y 11 · Juego y estadísticas"]
+        SERV["bin/servidor"] <-->|sockets TCP| CLI["4 × bin/cliente"]
+        SERV --> LOGJ[("data/juego.log")]
+        LOGJ --> PYE["estadisticas_juego.py"]
+        PYE --> GE[/"resultados/estadisticas_juego/*.png"/]
+    end
+
+    subgraph IDXG["Opciones 8 y 10 · Índice invertido y rendimiento"]
+        LIBROS[("data/LIBROS")]
+        REND["bin/rendimiento"] -->|"fork+execv ×5<br/>N_THREADS = 1,2,4,8,16"| GEN["bin/indice<br/>pthread + semáforos"]
+        LIBROS --> GEN
+        GEN --> IDX[("índice invertido<br/>mapa de libros")]
+        REND --> LOGR[("logs/rendimiento_indice.csv")]
+        LOGR --> PYR["analisis_rendimiento.py"]
+        PYR --> GR[/"resultados/rendimiento/*.png"/]
+    end
+
+    subgraph BUSG["Opción 9 · Buscador"]
+        BUS["bin/buscador"] <-->|pipes| CACHE["bin/cache"]
+        CACHE <-->|pipes| MOTOR["bin/motor"]
+        BUS --> LOGB[("logs/buscador.jsonl")]
+        LOGB --> PYB["analisis_buscador.py"]
+        PYB --> GB[/"resultados/buscador/*.png"/]
+    end
+
+    MENU -->|"1"| ADMIN
+    MENU -->|"2"| MULTI
+    MENU -->|"3"| SERV
+    MENU -->|"8 (dentro del menú)"| IDX
+    MENU -->|"9"| BUS
+    MENU -->|"10"| REND
+    MENU -->|"11"| PYE
+    IDX --> MOTOR
+```
+
+| Opción | Programas C++ | Comunicación | Archivos que lee | Archivos que escribe | Python |
+|---|---|---|---|---|---|
+| 1 | `bin/admin` | `fork` + `execv` | `USUARIOS.txt`, `PERFILES.txt` | los mismos | — |
+| 2 | `bin/multi` | `fork` + `execv` (argumentos) | matrices `.txt` | — | — |
+| 3 | `bin/servidor`, `bin/cliente` | sockets TCP | — | `data/juego.log` | — |
+| 8 | (dentro del menú) | `pthread` + semáforos | `data/LIBROS/` | índice y mapa | — |
+| 9 | `bin/buscador` → `bin/cache` → `bin/motor` | pipes anónimos | índice y mapa | `data/logs/buscador.jsonl` | `analisis_buscador.py` |
+| 10 | `bin/rendimiento` → `bin/indice` (×5) | `fork` + `execv` + `setenv`; pipe para leer `LIBROS=` | `data/LIBROS/` | `data/logs/rendimiento_indice.csv` | `analisis_rendimiento.py` |
+| 11 | — | `fork` + `execvp` | `data/juego.log` | — | `estadisticas_juego.py` |
 
 ### Permisos por perfil
 
@@ -322,15 +381,19 @@ En la opción **3**, elegir **1) Iniciar servidor** o **2) Conectarse como clien
 
 #### Log
 
-`LOG_FILE` es obligatorio **solo para el servidor**. Se abre en modo append; si falta o no se puede escribir, el servidor muestra error y no inicia la partida. No puede coincidir con los archivos de usuarios, perfiles, índice o mapeo, ni ubicarse dentro de `LIBROS_DIR`; se comprueban también alias por enlaces. Cada línea tiene `fecha y hora;jugador;equipo;evento[;detalle]`; `-` indica dato aún no aplicable. Ejemplo de formato:
+`LOG_FILE` (o `PATH_LOG_JUEGO`) es obligatorio **solo para el servidor**. Se abre en modo append; si falta o no se puede escribir, el servidor muestra error y no inicia la partida. No puede coincidir con los archivos de usuarios, perfiles, índice o mapeo, ni ubicarse dentro de `LIBROS_DIR`; se comprueban también alias por enlaces.
+
+Desde la Entrega 4 cada línea tiene `id_partida;fecha_hora;jugador;equipo;evento;info`, y la primera línea del archivo es ese encabezado. `id_partida` identifica la partida (cada ejecución del servidor es una partida), la hora tiene milisegundos y `-` indica un dato no aplicable. Extracto real:
 
 ```text
-2026-10-20 18:21:10;Ana;-;CONECTA
-2026-10-20 18:21:15;Ana;EquipoA;ASIGNA_EQUIPO
-2026-10-20 18:22:03;-;-;INICIO_PARTIDA;rondas=1
-2026-10-20 18:22:04;Ana;EquipoA;ELIGE;MEDIO,ronda=1
-2026-10-20 18:22:07;Ana;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
-2026-10-20 18:22:08;-;-;FIN_PARTIDA;ganador=EMPATE,EquipoA=4,EquipoB=4
+id_partida;fecha_hora;jugador;equipo;evento;info
+5;2026-12-17 05:47:33.466;Ana;-;CONECTA;-
+5;2026-12-17 05:47:33.524;Ana;-;RONDAS;3
+5;2026-12-17 05:47:34.214;Bruno;EquipoA;ASIGNA_EQUIPO;-
+5;2026-12-17 05:47:34.228;-;-;INICIO_PARTIDA;rondas=3
+5;2026-12-17 05:47:35.620;Ana;EquipoB;ELIGE;BAJO,ronda=1
+5;2026-12-17 05:47:38.584;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+5;2026-12-17 05:47:48.670;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=3,EquipoB=21
 ```
 
 Eventos: `CONECTA`, `ASIGNA_EQUIPO`, `INICIO_PARTIDA`, `TURNO`, `RONDAS` (si se configura), `ELIGE`, `RONDA_RESUELTA`, `ESTADO`, `FIN_PARTIDA`, `DESCONECTA` y `ERROR_CONEXION` cuando se intenta entrar a una sala llena. El registro de cada ronda incluye puntos ganados y total; `FIN_PARTIDA` incluye ganador y puntajes de ambos equipos.
@@ -680,6 +743,140 @@ Resultados obtenidos sobre el corpus completo (63 libros, ~62 MB):
 
 **Interpretación:** al pasar de 1 a 2 y 4 threads, el tiempo cae de **3,829 s** a **2,049 s** (`1,87x`) y **1,286 s** (`2,98x`), mostrando un escalamiento cercano al ideal porque cada worker tokeniza y cuenta su libro en un mapa local fuera de la sección crítica. El mejor rendimiento se alcanza con **8 threads** (**1,108 s**, speedup de **3,45x** y **56,85 libros/s**). Con **16 threads** el tiempo sube levemente a **1,172 s** (`3,27x`), comportamiento esperado por la Ley de Amdahl y por la sobrecarga de planificación del sistema operativo (cambios de contexto), la contención en el semáforo `mutexIndice` al fusionar los conteos locales y el cuello de botella de entrada/salida en disco y escritura secuencial del archivo `.idx` final.
 
+### 1.6 Estadísticas del juego multiplayer (opción 11)
+
+La opción **11** ejecuta el programa de Python `scripts/estadisticas_juego.py` (`PATH_PYTHON_ESTADISTICAS`) sobre el log del juego (`PATH_LOG_JUEGO`). En una sola ejecución calcula **seis estadísticas** y guarda **todos** los gráficos PNG en `PATH_GRAFICOS_JUEGO`, sin abrir ventanas.
+
+```text
+bin/servidor ──► data/juego.log ──► SistOpe (opción 11) ──fork+execvp──► python3 estadisticas_juego.py ──► resultados/estadisticas_juego/*.png
+(partidas reales)  (id_partida;...)   valida el log antes de lanzar        valida, agrupa por partida,        01 … 06
+                                                                           calcula y grafica
+```
+
+#### Origen de los datos e identificación de partidas
+
+- **El log es el de la Entrega 3:** lo escribe `bin/servidor` en `LOG_FILE`; en esta entrega también acepta el nombre `PATH_LOG_JUEGO`.
+- **Se agregó `id_partida`.** El formato anterior no permitía distinguir partidas dentro del mismo archivo. Cada ejecución del servidor juega **una** partida, así que al iniciar lee el log, toma el mayor `id_partida` registrado y le suma 1 (lo muestra como `[servidor] partida #N`).
+- **La hora ahora tiene milisegundos**, para poder medir tiempos de respuesta.
+- **Nuevo formato:**
+
+```text
+id_partida;fecha_hora;jugador;equipo;evento;info
+5;2026-12-17 05:47:34.228;-;-;INICIO_PARTIDA;rondas=3
+5;2026-12-17 05:47:34.235;Ana;EquipoB;TURNO;ronda=1
+5;2026-12-17 05:47:35.620;Ana;EquipoB;ELIGE;BAJO,ronda=1
+5;2026-12-17 05:47:38.034;Bruno;EquipoA;TURNO;ronda=1
+5;2026-12-17 05:47:38.570;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+5;2026-12-17 05:47:38.577;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+5;2026-12-17 05:47:38.584;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+```
+
+**Partidas reales.** `data/juego.log` contiene **11 partidas** jugadas con el **servidor real** y **cuatro clientes reales** (`bin/cliente`) conectados por TCP: **10 completas** (de 3 a 6 rondas) y **1 interrumpida** (#11), en la que un jugador abandona en la ronda 2. Para juntar varias partidas sin coordinar a cuatro personas cada vez, el script `scripts/jugar_partidas.py` "teclea" por cada jugador con `pexpect`: escribe su nombre, las rondas (el host) y una jugada cuando el cliente muestra `Es tu turno`. Cada jugador tiene un estilo propio (qué jugadas prefiere y cuánto tarda en decidir). **Ninguna línea del log se escribió a mano:** todas las registró el servidor durante el juego. Las partidas jugadas por personas con la opción 3 se agregan al mismo log, con el `id_partida` siguiente.
+
+#### Validación y procesamiento
+
+1. **Validación del log:** el menú revisa que exista, que se pueda leer y que no esté vacío antes de lanzar Python. Después el script valida cada línea: 6 campos, `id_partida` entero, fecha con milisegundos y evento conocido. Las líneas inválidas se informan y se ignoran.
+2. **Agrupación por partida:** agrupa los eventos por `id_partida` e identifica jugadores, equipos (`ASIGNA_EQUIPO`), acciones (`ELIGE`), resultados (`RONDA_RESUELTA`, `FIN_PARTIDA`), inicio y término.
+3. **Partidas interrumpidas:** una partida es *interrumpida* si alguien se desconecta **antes** de `FIN_PARTIDA` (en las partidas normales, los `DESCONECTA` aparecen después, cuando los clientes se cierran).
+4. **Datos faltantes:** si para alguna estadística faltan datos (por ejemplo, un log sin eventos `ELIGE`), la omite e informa el motivo (`[FALTAN DATOS] ...`). También advierte si hay menos de 10 partidas.
+
+#### Las estadísticas
+
+Los números son los del log incluido en el repositorio (11 partidas, 704 eventos, 6 jugadores).
+
+**Estadística 1: Jugadores por equipo y partida**
+
+| | |
+|---|---|
+| **Objetivo** | Verificar que cada partida se jugó con los equipos completos (regla: 4 jugadores, 2 equipos de 2). |
+| **Datos** | `id_partida`, `jugador`, `equipo` de los eventos `ASIGNA_EQUIPO`. |
+| **Cálculo** | Jugadores **únicos** por equipo en cada partida (conjunto de nombres). |
+| **Gráfico** | Barras agrupadas: `01_jugadores_por_equipo.png`. |
+| **Interpretación** | Las 11 partidas tienen exactamente 2 jugadores en `EquipoA` y 2 en `EquipoB`, incluida la interrumpida (#11): el abandono ocurrió después del reparto. Esto confirma que el servidor solo inicia una partida con la sala completa y reparte los equipos de forma equilibrada. |
+
+![Jugadores por equipo y partida](resultados/estadisticas_juego/01_jugadores_por_equipo.png)
+
+**Estadística 2: Partidas ganadas por equipo**
+
+| | |
+|---|---|
+| **Objetivo** | Ver cómo se reparten las victorias entre los equipos. |
+| **Datos** | `ganador` del evento `FIN_PARTIDA` de cada partida. |
+| **Cálculo** | Cantidad y porcentaje de partidas ganadas por `EquipoA`, `EquipoB` o empatadas. |
+| **Gráfico** | Torta: `02_partidas_ganadas.png`. |
+| **Interpretación** | `EquipoA` ganó **5** partidas (45,5 %) y `EquipoB` **6** (54,5 %); no hubo empates. El reparto es casi parejo, lo esperable porque los jugadores se asignan a los equipos **al azar** en cada partida: la etiqueta del equipo no da ventaja. La #11 se decidió por los puntos acumulados al momento del abandono (6 contra 1). |
+
+![Partidas ganadas por equipo](resultados/estadisticas_juego/02_partidas_ganadas.png)
+
+**Estadística 3: Duración de las partidas**
+
+| | |
+|---|---|
+| **Objetivo** | Medir cuánto dura una partida y de qué depende. |
+| **Datos** | `id_partida` y las horas de `INICIO_PARTIDA` y `FIN_PARTIDA`; rondas jugadas (`RONDA_RESUELTA`). |
+| **Cálculo** | Duración = hora de fin − hora de inicio (segundos). Promedio solo de las partidas completas. |
+| **Gráfico** | Líneas, con la duración y las rondas de cada partida y una línea de promedio: `03_duracion_partidas.png`. |
+| **Interpretación** | Las 10 partidas completas duraron en promedio **22,6 s** (entre 14,4 s y 29,4 s). La duración depende sobre todo de las **rondas configuradas**: unos **5,4 s por ronda** (4 turnos de ~1,3 s), y las de 5 y 6 rondas son las más largas. La #11 duró 6,9 s porque terminó en la ronda 2 por el abandono, y por eso no se cuenta en el promedio. |
+
+![Duración de las partidas](resultados/estadisticas_juego/03_duracion_partidas.png)
+
+**Estadística 4: Resultados de la acción ELIGE (frecuencia de jugadas)**
+
+| | |
+|---|---|
+| **Objetivo** | Conocer qué jugadas se eligen; equivale a los "resultados del dado" del enunciado, porque este juego no usa dados. |
+| **Datos** | Eventos `ELIGE` (jugador y jugada `BAJO`/`MEDIO`/`ALTO`). |
+| **Cálculo** | Frecuencia de cada jugada, en total y por jugador. |
+| **Gráfico** | Barras agrupadas por jugador: `04_jugadas.png`. |
+| **Interpretación** | De **172** jugadas, **MEDIO** fue la más elegida (64, 37 %), seguida de **BAJO** y **ALTO** (54 cada una, 31 %). Los estilos de cada jugador se ven claramente: **Bruno** elige ALTO 20 de 33 veces (61 %) y **Carla** BAJO 16 de 28 (57 %); **Elena** reparte en partes iguales (11/11/11), y **Ana** y **Felipe** prefieren MEDIO y casi no usan ALTO. |
+
+![Frecuencia de jugadas](resultados/estadisticas_juego/04_jugadas.png)
+
+**Estadística 5: Tiempo de respuesta de los jugadores**
+
+| | |
+|---|---|
+| **Objetivo** | Medir cuánto tarda cada jugador en decidir una vez que es su turno. |
+| **Datos** | Por partida y jugador: hora de `TURNO` (inicio del turno) y hora del `ELIGE` de esa misma ronda. |
+| **Cálculo** | Tiempo de respuesta = hora de `ELIGE` − hora de `TURNO` (segundos, con milisegundos). |
+| **Gráfico** | Violín por jugador, con su mediana y cantidad de turnos: `05_tiempo_respuesta.png`. |
+| **Interpretación** | **Bruno** es el más rápido (mediana **0,62 s**, casi todas sus respuestas bajo 1,7 s) y **Elena** la más lenta (mediana **1,83 s**). Después vienen Diego (1,03 s), Carla (1,21 s), Felipe (1,52 s) y Ana (1,59 s). La forma del violín muestra además la variabilidad: Ana y Elena tienen distribuciones más anchas, es decir, tiempos menos constantes. |
+
+![Tiempo de respuesta](resultados/estadisticas_juego/05_tiempo_respuesta.png)
+
+**Estadística 6: Partidas jugadas y ganadas por jugador**
+
+| | |
+|---|---|
+| **Objetivo** | Ver qué jugadores ganan más y relacionarlo con su forma de jugar. |
+| **Datos** | Integrantes de cada equipo (`ASIGNA_EQUIPO`) y ganador (`FIN_PARTIDA`). |
+| **Cálculo** | Por jugador: partidas jugadas, partidas en que su equipo ganó y porcentaje de victorias. |
+| **Gráfico** | Barras (jugadas vs. ganadas, con el %): `06_victorias_por_jugador.png`. |
+| **Interpretación** | **Diego** (6 de 7, 86 %) y **Felipe** (5 de 6, 83 %) son los que más ganan, y **Bruno** el que menos (2 de 8, 25 %). Se relaciona con la estadística 4: Bruno juega mucho ALTO, que da **0 puntos** contra un BAJO (y el rival gana 5); Felipe casi no usa ALTO y no se expone a esa pérdida. La muestra es pequeña (6 a 8 partidas por jugador) y cada victoria depende también del compañero de equipo, así que es una tendencia, no una conclusión definitiva. |
+
+![Partidas jugadas y ganadas por jugador](resultados/estadisticas_juego/06_victorias_por_jugador.png)
+
+#### Finalización
+
+Al terminar, el script informa el archivo procesado, los eventos por tipo, las partidas (finalizadas, interrumpidas y sin terminar), los jugadores, los equipos, las estadísticas calculadas, los gráficos generados y la carpeta de resultados. Ejecución real:
+
+```text
+Archivo procesado : data/juego.log
+Eventos validos   : 704  (lineas invalidas: 0)
+Eventos por tipo  : ASIGNA_EQUIPO=44, CONECTA=44, DESCONECTA=44, ELIGE=172, ESTADO=22, FIN_PARTIDA=11, INICIO_PARTIDA=11, RONDAS=11, RONDA_RESUELTA=172, TURNO=173
+Partidas          : 11  (finalizadas: 11, interrumpidas por abandono: 1, sin terminar: 0)
+Jugadores         : 6  (Ana, Bruno, Carla, Diego, Elena, Felipe)
+Equipos           : 2  (EquipoA, EquipoB)
+Estadisticas      : 6 de 6 calculadas
+Graficos generados:
+  resultados/estadisticas_juego/01_jugadores_por_equipo.png
+  ...
+  resultados/estadisticas_juego/06_victorias_por_jugador.png
+Resultados en     : resultados/estadisticas_juego
+```
+
+Si el log no existe o está vacío, el menú no lanza Python y muestra, por ejemplo: `[ERROR] No existe o no se puede leer el log del juego: /no/existe.log. Juegue partidas con la opcion 3 para generarlo.`
+
 ### Carpeta de libros (`data/LIBROS`)
 
 `data/LIBROS` contiene **más de 50 MB (≈ 62 MB, 63 libros)** en formato `.txt` (UTF-8), organizados por género. Se pueden usar en las opciones 6 y 7.
@@ -713,7 +910,7 @@ make
 
 `make` **genera desde el código fuente** diez ejecutables: `bin/SistOpe`, `bin/admin`, `bin/multi`, `bin/servidor`, `bin/cliente`, `bin/buscador`, `bin/cache`, `bin/motor`, `bin/indice` y `bin/rendimiento`. `make clean` elimina objetos y esos ejecutables; después ejecutar `make` otra vez.
 
-Los análisis en Python requieren **Python 3.8 o superior** (probado con 3.10.12) y las bibliotecas de `requirements.txt` (probado con matplotlib 3.10):
+Los análisis en Python requieren **Python 3.8 o superior** (probado con 3.10.12) y las bibliotecas de `requirements.txt` (probado con matplotlib 3.10; `pexpect` solo lo usa `scripts/jugar_partidas.py` para generar partidas):
 
 ```bash
 pip install -r requirements.txt
@@ -839,6 +1036,25 @@ Con `.env` configurado y los binarios compilados con `make`:
 
 El coordinador ejecuta automáticamente el generador con `1, 2, 4, 8 y 16` threads, guarda el log en `PATH_LOG_RENDIMIENTO` (`data/logs/rendimiento_indice.csv`), invoca `scripts/analisis_rendimiento.py` y guarda los tres gráficos PNG en `PATH_GRAFICOS_RENDIMIENTO` (`resultados/rendimiento/`). También puede ejecutarse directamente sin el menú mediante `./bin/rendimiento`.
 
+### 2.9 Estadísticas del juego (opción 11)
+
+```bash
+./bin/SistOpe -u MaxAR -p 1001
+# Elegir 11: Estadisticas del juego multiplayer
+```
+
+Procesa `PATH_LOG_JUEGO` (`data/juego.log`, que ya trae 11 partidas reales) y guarda los seis gráficos en `PATH_GRAFICOS_JUEGO` (`resultados/estadisticas_juego/`). También se puede ejecutar directamente con `python3 scripts/estadisticas_juego.py data/juego.log resultados/estadisticas_juego`.
+
+**Agregar partidas:**
+
+- **Jugadas por personas:** usar la opción 3 (servidor en una terminal y cuatro clientes en otras, ver 2.5). Cada partida se agrega al log con el `id_partida` siguiente.
+- **Automáticas:** con el servidor y los clientes reales, desde la raíz del proyecto:
+
+```bash
+python3 scripts/jugar_partidas.py --partidas 3                 # tres partidas completas
+python3 scripts/jugar_partidas.py --partidas 1 --desconexion   # un jugador abandona en la ronda 2
+```
+
 ### Estructura del proyecto
 
 Seguir las reglas de [`docs/convenciones.md`](docs/convenciones.md).
@@ -848,8 +1064,8 @@ bin/          diez ejecutables generados por make
 data/         usuarios/perfiles binarios, matrices de prueba, LIBROS/, índice, logs/
 include/      headers, incluidos juego.h, indiceInvModule.h y busqueda.h
 src/          menú, módulos, juego, servidor, cliente, buscador, cache, motor, indice y rendimiento
-scripts/      análisis en Python (analisis_buscador.py, analisis_rendimiento.py)
-resultados/   gráficos generados por los análisis (buscador/, rendimiento/)
+scripts/      Python: analisis_buscador.py, analisis_rendimiento.py, estadisticas_juego.py y jugar_partidas.py
+resultados/   gráficos generados por los análisis (buscador/, rendimiento/, estadisticas_juego/)
 tests/        pruebas de índice y juego TCP
 docs/         enunciados y convenciones
 .env.example  plantilla de configuración
@@ -876,7 +1092,7 @@ requirements.txt  bibliotecas de Python para los análisis
 | `N_THREADS` | Workers del índice; entero positivo sujeto al límite descrito en [1.3](#13-índice-invertido-paralelo). **Obligatoria para opción 8.** | — |
 | `INDICE_INVERTIDO_PATH` | Ruta de salida del índice. **Obligatoria para opción 8.** | — |
 | `MAPEO_LIBROS_PATH` | Ruta de salida `id;nombre del libro`. **Obligatoria para opción 8**; el buscador (opción 9) la lee. | — |
-| `LOG_FILE` | Archivo de eventos en modo append. **Obligatoria para servidor.** | — |
+| `LOG_FILE` | Archivo de eventos del juego en modo append. **Obligatoria para servidor** (o `PATH_LOG_JUEGO`). | — |
 | `HOST` | IPv4 literal de destino del cliente. | `127.0.0.1` |
 | `PORT` | Puerto TCP, entero entre **1 y 65535**, usado por servidor y clientes. | `5000` |
 | `BIND_ADDR` | IPv4 literal de escucha del servidor. | `0.0.0.0` |
@@ -893,6 +1109,9 @@ requirements.txt  bibliotecas de Python para los análisis
 | `PATH_LOG_RENDIMIENTO` | Archivo CSV donde el coordinador registra los tiempos de cada ejecución. | `data/logs/rendimiento_indice.csv` |
 | `PATH_PYTHON_RENDIMIENTO` | Script de Python que procesa el log de rendimiento y genera los gráficos. | `scripts/analisis_rendimiento.py` |
 | `PATH_GRAFICOS_RENDIMIENTO` | Carpeta donde se guardan los gráficos PNG de rendimiento (se crea si no existe). | `resultados/rendimiento` |
+| `PATH_LOG_JUEGO` | Log del juego (nombre del enunciado). Si está definida, reemplaza a `LOG_FILE`: el servidor escribe ahí y la opción 11 lo lee. | — (ejemplo: `data/juego.log`) |
+| `PATH_PYTHON_ESTADISTICAS` | Script de Python de las estadísticas del juego (opción 11). | `scripts/estadisticas_juego.py` |
+| `PATH_GRAFICOS_JUEGO` | Carpeta donde se guardan los seis gráficos del juego (se crea si no existe). | `resultados/estadisticas_juego` |
 | `PYTHON_BIN` | Intérprete con el que el menú y el coordinador ejecutan los análisis en Python. | `python3` |
 
 El enunciado sugiere los nombres `PATH_INDICE_INVERTIDO` y `PATH_MAPA_LIBROS`; se mantienen `INDICE_INVERTIDO_PATH` y `MAPEO_LIBROS_PATH` de la Entrega 3 porque cumplen la misma función.

@@ -130,7 +130,7 @@ Se usa `ejecutarPrograma({...})` de `main.cpp` (`fork` + `execv` + `waitpid`). *
 1. Implementarla en su propio módulo (`src/xxxModule.cpp` + `include/xxxModule.h`).
 2. Agregar su nombre al vector `nombres` y su `case` en `menuPrincipal()` (`main.cpp`).
 3. Antes de cambiar `OPCION_MAXIMA_MENU` en `profileModule.h`, respaldar `data/PERFILES.txt` y preparar su migración: el nuevo valor cambia `sizeof(Perfil)`. El programa nuevo no puede cargar el archivo antiguo.
-4. Convertir `data/PERFILES.txt` leyendo el formato binario anterior y escribiendo el nuevo, conservando nombres/permisos y definiendo el permiso de la opción nueva. Validar tamaño y registros resultantes. El módulo de administración actual no edita permisos de perfiles existentes ni puede migrar un archivo incompatible; nunca editar el binario como texto. Hoy ADMIN tiene 0–11 y GENERAL 0, 2–11. Las opciones 10 y 11 ya existen en el menú (como "en construcción") y en los perfiles: para implementarlas **no** hay que cambiar `OPCION_MAXIMA_MENU` ni migrar `PERFILES.txt`; basta con reemplazar su `case` en `main.cpp`.
+4. Convertir `data/PERFILES.txt` leyendo el formato binario anterior y escribiendo el nuevo, conservando nombres/permisos y definiendo el permiso de la opción nueva. Validar tamaño y registros resultantes. El módulo de administración actual no edita permisos de perfiles existentes ni puede migrar un archivo incompatible; nunca editar el binario como texto. Hoy ADMIN tiene 0–11 y GENERAL 0, 2–11. Para agregar una opción 12 o más, sí hay que cambiar `OPCION_MAXIMA_MENU` y migrar `PERFILES.txt` como se indica arriba.
 5. Agregar el `.cpp` al `Makefile` y documentar la opción en el `README.md`.
 
 ---
