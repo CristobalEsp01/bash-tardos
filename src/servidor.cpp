@@ -37,28 +37,66 @@ std::string equipo_nombre(int e) {
     return e < 0 ? "-" : e == 0 ? "EquipoA" : "EquipoB";
 }
 
+// ---------------------------------------------------------------------
+// Log del juego (LOG_FILE / PATH_LOG_JUEGO), en modo append. Formato:
+//   id_partida;fecha_hora;jugador;equipo;evento;info
+//   1;2026-12-17 03:10:05.123;Ana;EquipoA;ELIGE;BAJO,ronda=1
+// - Cada ejecucion del servidor es UNA partida: id_partida = mayor id que
+//   ya tenga el log + 1 (asi las partidas se distinguen aunque se agreguen
+//   al mismo archivo).
+// - fecha_hora con milisegundos, para medir tiempos de respuesta.
+// - info vale "-" si el evento no tiene datos adicionales.
+// ---------------------------------------------------------------------
 class Log {
 public:
-    explicit Log(const std::string& ruta) : out_(ruta, std::ios::app) {}
+    explicit Log(const std::string& ruta)
+        : id_partida_(siguiente_id(ruta)), out_(ruta, std::ios::app) {
+        if (out_.is_open() && out_.tellp() == 0) {
+            out_ << "id_partida;fecha_hora;jugador;equipo;evento;info\n";
+            out_.flush();
+        }
+    }
     bool valido() const { return out_.is_open(); }
     bool correcto() const { return out_.is_open() && !fallido_; }
+    int id_partida() const { return id_partida_; }
 
     void escribir(const std::string& jugador, const std::string& equipo,
                   const std::string& evento, const std::string& info = "") {
         if (fallido_) return;
-        std::time_t ahora = std::time(nullptr);
+        using namespace std::chrono;
+        const auto ahora = system_clock::now();
+        const std::time_t t = system_clock::to_time_t(ahora);
+        const long ms = static_cast<long>(duration_cast<milliseconds>(ahora.time_since_epoch()).count() % 1000);
         std::tm local{};
-        localtime_r(&ahora, &local);
+        localtime_r(&t, &local);
         char fecha[32];
         std::strftime(fecha, sizeof(fecha), "%Y-%m-%d %H:%M:%S", &local);
-        out_ << fecha << ';' << jugador << ';' << equipo << ';' << evento;
-        if (!info.empty()) out_ << ';' << info;
-        out_ << '\n';
+        char fecha_ms[48];
+        std::snprintf(fecha_ms, sizeof(fecha_ms), "%s.%03ld", fecha, ms);
+        out_ << id_partida_ << ';' << fecha_ms << ';' << jugador << ';' << equipo << ';' << evento
+             << ';' << (info.empty() ? "-" : info) << '\n';
         out_.flush();
         if (!out_) fallido_ = true;
     }
 
 private:
+    // Mayor id_partida del log + 1. Se ignoran el encabezado y las lineas
+    // de formatos anteriores (no empiezan con un numero).
+    static int siguiente_id(const std::string& ruta) {
+        std::ifstream entrada(ruta);
+        std::string linea;
+        int mayor = 0;
+        while (std::getline(entrada, linea)) {
+            const size_t pc = linea.find(';');
+            if (pc == std::string::npos || pc == 0 || pc > 9) continue;
+            if (!std::all_of(linea.begin(), linea.begin() + static_cast<long>(pc),
+                             [](unsigned char c) { return c >= '0' && c <= '9'; })) continue;
+            mayor = std::max(mayor, std::stoi(linea.substr(0, pc)));
+        }
+        return mayor + 1;
+    }
+
+    int id_partida_;
     std::ofstream out_;
     bool fallido_ = false;
 };
@@ -439,8 +477,8 @@ int main() {
     }
     int flags = ::fcntl(fd, F_GETFL, 0);
     if (flags >= 0) ::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
-    std::cout << "[servidor] escuchando en " << cfg.bindAddr << ':' << cfg.port << '\n'
-              << std::flush;
+    std::cout << "[servidor] partida #" << log.id_partida() << ", escuchando en "
+              << cfg.bindAddr << ':' << cfg.port << '\n' << std::flush;
     Servidor servidor(fd, log);
     if (!servidor.ejecutar()) return 1;
     std::cout << "[servidor] cerrado.\n";
