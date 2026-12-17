@@ -339,6 +339,33 @@ static void opcionAnalisisRendimiento(const Sesion& s) {
 }
 
 // ---------------------------------------------------------------------
+// Opcion 11: Estadisticas del juego multiplayer (Parte 2B)
+// Invoca el programa Python externo (PATH_PYTHON_ESTADISTICAS) sobre el log
+// del juego (PATH_LOG_JUEGO / LOG_FILE); los PNG quedan en PATH_GRAFICOS_JUEGO.
+// ---------------------------------------------------------------------
+static void opcionEstadisticasJuego(const Sesion& s) {
+    limpiarPantalla();
+    cout << "=================================================\n";
+    cout << "     ESTADISTICAS DEL JUEGO MULTIPLAYER\n";
+    cout << "=================================================\n";
+
+    string error;
+    if (!validarConfigEstadisticas(s.cfg, error)) {
+        cout << "[ERROR] " << error << "\n";
+        pausar();
+        return;
+    }
+    cout << "Procesando " << s.cfg.logFile << " con Python...\n";
+    const int codigo = ejecutarPrograma({s.cfg.pythonBin, s.cfg.pythonEstadisticas,
+                                         s.cfg.logFile, s.cfg.graficosJuego});
+    if (codigo != 0) {
+        cout << "\n[ERROR] Las estadisticas terminaron con codigo " << codigo
+             << " (revise PYTHON_BIN y pip install -r requirements.txt).\n";
+    }
+    pausar();
+}
+
+// ---------------------------------------------------------------------
 // Opcion 5: f(x) = x^2 + 2x + 8 con numeros reales y opcion VOLVER
 // ---------------------------------------------------------------------
 static void opcionCalcularFuncion() {
@@ -450,9 +477,7 @@ static void menuPrincipal(const Sesion& s) {
             }
             case 9: opcionBuscador(s); break;
             case 10: opcionAnalisisRendimiento(s); break;
-            case 11:
-                aviso = "Opcion " + to_string(opcion) + " en construccion (Entrega 4, Parte 2).";
-                break;
+            case 11: opcionEstadisticasJuego(s); break;
         }
     } while (opcion != 0);
 }

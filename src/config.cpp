@@ -53,6 +53,7 @@ Config cargarConfiguracion(const string& rutaEnv) {
     resolver("INDICE_INVERTIDO_PATH", cfg.indiceInvertidoPath);
     resolver("MAPEO_LIBROS_PATH", cfg.mapeoLibrosPath);
     resolver("LOG_FILE", cfg.logFile);
+    resolver("PATH_LOG_JUEGO", cfg.logFile);   // nombre del enunciado (Entrega 4); si esta, manda
     resolver("HOST", cfg.host);
     resolver("BIND_ADDR", cfg.bindAddr);
     resolver("CACHE_SIZE", cfg.cacheSize);
@@ -69,6 +70,8 @@ Config cargarConfiguracion(const string& rutaEnv) {
     resolver("PATH_LOG_RENDIMIENTO", cfg.logRendimiento);
     resolver("PATH_PYTHON_RENDIMIENTO", cfg.pythonRendimiento);
     resolver("PATH_GRAFICOS_RENDIMIENTO", cfg.graficosRendimiento);
+    resolver("PATH_PYTHON_ESTADISTICAS", cfg.pythonEstadisticas);
+    resolver("PATH_GRAFICOS_JUEGO", cfg.graficosJuego);
 
     string puerto = "5000";
     resolver("PORT", puerto);
@@ -444,6 +447,37 @@ bool validarConfigRendimiento(const Config& cfg, string& error) {
     }
     if (cfg.graficosRendimiento.empty()) {
         error = "PATH_GRAFICOS_RENDIMIENTO no puede estar vacia.";
+        return false;
+    }
+    return true;
+}
+
+// ========================================================
+// Estadisticas del juego multiplayer (opcion 11)
+// ========================================================
+
+bool validarConfigEstadisticas(const Config& cfg, string& error) {
+    error.clear();
+    error_code ec;
+    if (cfg.logFile.empty()) {
+        error = "PATH_LOG_JUEGO (o LOG_FILE) no esta definida: es el log que escribe el servidor del juego.";
+        return false;
+    }
+    if (!fs::is_regular_file(cfg.logFile, ec) || access(cfg.logFile.c_str(), R_OK) != 0) {
+        error = "No existe o no se puede leer el log del juego: " + cfg.logFile +
+                ". Juegue partidas con la opcion 3 para generarlo.";
+        return false;
+    }
+    if (fs::file_size(cfg.logFile, ec) == 0) {
+        error = "El log del juego esta vacio: " + cfg.logFile + ". Juegue partidas con la opcion 3.";
+        return false;
+    }
+    if (cfg.pythonEstadisticas.empty() || !fs::is_regular_file(cfg.pythonEstadisticas, ec)) {
+        error = "PATH_PYTHON_ESTADISTICAS no existe o no es un archivo: " + cfg.pythonEstadisticas;
+        return false;
+    }
+    if (cfg.graficosJuego.empty()) {
+        error = "PATH_GRAFICOS_JUEGO no puede estar vacia.";
         return false;
     }
     return true;

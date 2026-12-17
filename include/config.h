@@ -44,6 +44,11 @@ struct Config {
     std::string pythonRendimiento   = "scripts/analisis_rendimiento.py";  // PATH_PYTHON_RENDIMIENTO
     std::string graficosRendimiento = "resultados/rendimiento";           // PATH_GRAFICOS_RENDIMIENTO
 
+    // --- Estadisticas del juego multiplayer (opcion 11) ---
+    // El log del juego es logFile (LOG_FILE o PATH_LOG_JUEGO)
+    std::string pythonEstadisticas = "scripts/estadisticas_juego.py";      // PATH_PYTHON_ESTADISTICAS
+    std::string graficosJuego      = "resultados/estadisticas_juego";      // PATH_GRAFICOS_JUEGO
+
     bool huboAdvertencias = false;
 };
 
@@ -70,5 +75,6 @@ bool validarConfigMotor(const Config& cfg, std::string& error, int* topk = nullp
 bool validarConfigCache(const Config& cfg, std::string& error, int* capacidad = nullptr);
 bool validarConfigBuscador(const Config& cfg, std::string& error);
 bool validarConfigRendimiento(const Config& cfg, std::string& error);
+bool validarConfigEstadisticas(const Config& cfg, std::string& error);
 
 #endif
