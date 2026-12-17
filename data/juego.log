@@ -1,0 +1,705 @@
+id_partida;fecha_hora;jugador;equipo;evento;info
+1;2026-12-17 05:45:39.568;Elena;-;CONECTA;-
+1;2026-12-17 05:45:39.625;Elena;-;RONDAS;4
+1;2026-12-17 05:45:39.722;Diego;-;CONECTA;-
+1;2026-12-17 05:45:40.018;Ana;-;CONECTA;-
+1;2026-12-17 05:45:40.308;Felipe;EquipoA;CONECTA;-
+1;2026-12-17 05:45:40.316;Felipe;EquipoA;ASIGNA_EQUIPO;-
+1;2026-12-17 05:45:40.321;Diego;EquipoA;ASIGNA_EQUIPO;-
+1;2026-12-17 05:45:40.325;Ana;EquipoB;ASIGNA_EQUIPO;-
+1;2026-12-17 05:45:40.330;Elena;EquipoB;ASIGNA_EQUIPO;-
+1;2026-12-17 05:45:40.334;-;-;INICIO_PARTIDA;rondas=4
+1;2026-12-17 05:45:40.339;-;-;ESTADO;ESPERANDO->ACTIVO
+1;2026-12-17 05:45:40.343;Diego;EquipoA;TURNO;ronda=1
+1;2026-12-17 05:45:41.097;Diego;EquipoA;ELIGE;BAJO,ronda=1
+1;2026-12-17 05:45:41.108;Ana;EquipoB;TURNO;ronda=1
+1;2026-12-17 05:45:42.453;Ana;EquipoB;ELIGE;MEDIO,ronda=1
+1;2026-12-17 05:45:42.461;Elena;EquipoB;TURNO;ronda=1
+1;2026-12-17 05:45:44.734;Elena;EquipoB;ELIGE;MEDIO,ronda=1
+1;2026-12-17 05:45:44.744;Felipe;EquipoA;TURNO;ronda=1
+1;2026-12-17 05:45:46.461;Felipe;EquipoA;ELIGE;MEDIO,ronda=1
+1;2026-12-17 05:45:46.470;Felipe;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+1;2026-12-17 05:45:46.473;Diego;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+1;2026-12-17 05:45:46.477;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+1;2026-12-17 05:45:46.481;Elena;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+1;2026-12-17 05:45:46.484;Elena;EquipoB;TURNO;ronda=2
+1;2026-12-17 05:45:47.389;Elena;EquipoB;ELIGE;MEDIO,ronda=2
+1;2026-12-17 05:45:47.396;Diego;EquipoA;TURNO;ronda=2
+1;2026-12-17 05:45:48.702;Diego;EquipoA;ELIGE;BAJO,ronda=2
+1;2026-12-17 05:45:48.711;Ana;EquipoB;TURNO;ronda=2
+1;2026-12-17 05:45:50.831;Ana;EquipoB;ELIGE;ALTO,ronda=2
+1;2026-12-17 05:45:50.841;Felipe;EquipoA;TURNO;ronda=2
+1;2026-12-17 05:45:53.259;Felipe;EquipoA;ELIGE;BAJO,ronda=2
+1;2026-12-17 05:45:53.269;Felipe;EquipoA;RONDA_RESUELTA;ronda=2,puntos=5,total=7,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+1;2026-12-17 05:45:53.274;Diego;EquipoA;RONDA_RESUELTA;ronda=2,puntos=1,total=2,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+1;2026-12-17 05:45:53.279;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=0,total=2,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+1;2026-12-17 05:45:53.283;Elena;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+1;2026-12-17 05:45:53.288;Diego;EquipoA;TURNO;ronda=3
+1;2026-12-17 05:45:54.401;Diego;EquipoA;ELIGE;MEDIO,ronda=3
+1;2026-12-17 05:45:54.411;Ana;EquipoB;TURNO;ronda=3
+1;2026-12-17 05:45:54.926;Ana;EquipoB;ELIGE;MEDIO,ronda=3
+1;2026-12-17 05:45:54.934;Elena;EquipoB;TURNO;ronda=3
+1;2026-12-17 05:45:57.254;Elena;EquipoB;ELIGE;BAJO,ronda=3
+1;2026-12-17 05:45:57.263;Felipe;EquipoA;TURNO;ronda=3
+1;2026-12-17 05:45:58.844;Felipe;EquipoA;ELIGE;BAJO,ronda=3
+1;2026-12-17 05:45:58.854;Felipe;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=8,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+1;2026-12-17 05:45:58.858;Diego;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=4,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+1;2026-12-17 05:45:58.862;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=4,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+1;2026-12-17 05:45:58.867;Elena;EquipoB;RONDA_RESUELTA;ronda=3,puntos=1,total=5,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+1;2026-12-17 05:45:58.872;Elena;EquipoB;TURNO;ronda=4
+1;2026-12-17 05:46:01.200;Elena;EquipoB;ELIGE;ALTO,ronda=4
+1;2026-12-17 05:46:01.211;Diego;EquipoA;TURNO;ronda=4
+1;2026-12-17 05:46:02.132;Diego;EquipoA;ELIGE;MEDIO,ronda=4
+1;2026-12-17 05:46:02.139;Ana;EquipoB;TURNO;ronda=4
+1;2026-12-17 05:46:04.022;Ana;EquipoB;ELIGE;ALTO,ronda=4
+1;2026-12-17 05:46:04.030;Felipe;EquipoA;TURNO;ronda=4
+1;2026-12-17 05:46:05.431;Felipe;EquipoA;ELIGE;ALTO,ronda=4
+1;2026-12-17 05:46:05.441;Felipe;EquipoA;RONDA_RESUELTA;ronda=4,puntos=3,total=11,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+1;2026-12-17 05:46:05.444;Diego;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=6,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+1;2026-12-17 05:46:05.452;Ana;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=7,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+1;2026-12-17 05:46:05.456;Elena;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=8,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+1;2026-12-17 05:46:05.461;-;-;ESTADO;ACTIVO->TERMINADO
+1;2026-12-17 05:46:05.465;-;-;FIN_PARTIDA;ganador=EquipoA,EquipoA=17,EquipoB=15
+1;2026-12-17 05:46:05.469;Elena;EquipoB;DESCONECTA;-
+1;2026-12-17 05:46:05.474;Diego;EquipoA;DESCONECTA;-
+1;2026-12-17 05:46:05.479;Ana;EquipoB;DESCONECTA;-
+1;2026-12-17 05:46:05.483;Felipe;EquipoA;DESCONECTA;-
+2;2026-12-17 05:46:07.701;Elena;-;CONECTA;-
+2;2026-12-17 05:46:07.760;Elena;-;RONDAS;3
+2;2026-12-17 05:46:07.862;Carla;-;CONECTA;-
+2;2026-12-17 05:46:08.157;Ana;-;CONECTA;-
+2;2026-12-17 05:46:08.458;Felipe;EquipoA;CONECTA;-
+2;2026-12-17 05:46:08.468;Carla;EquipoA;ASIGNA_EQUIPO;-
+2;2026-12-17 05:46:08.471;Felipe;EquipoA;ASIGNA_EQUIPO;-
+2;2026-12-17 05:46:08.475;Ana;EquipoB;ASIGNA_EQUIPO;-
+2;2026-12-17 05:46:08.479;Elena;EquipoB;ASIGNA_EQUIPO;-
+2;2026-12-17 05:46:08.483;-;-;INICIO_PARTIDA;rondas=3
+2;2026-12-17 05:46:08.487;-;-;ESTADO;ESPERANDO->ACTIVO
+2;2026-12-17 05:46:08.491;Carla;EquipoA;TURNO;ronda=1
+2;2026-12-17 05:46:09.962;Carla;EquipoA;ELIGE;BAJO,ronda=1
+2;2026-12-17 05:46:09.971;Ana;EquipoB;TURNO;ronda=1
+2;2026-12-17 05:46:10.620;Ana;EquipoB;ELIGE;BAJO,ronda=1
+2;2026-12-17 05:46:10.627;Elena;EquipoB;TURNO;ronda=1
+2;2026-12-17 05:46:12.457;Elena;EquipoB;ELIGE;ALTO,ronda=1
+2;2026-12-17 05:46:12.467;Felipe;EquipoA;TURNO;ronda=1
+2;2026-12-17 05:46:12.876;Felipe;EquipoA;ELIGE;MEDIO,ronda=1
+2;2026-12-17 05:46:12.885;Carla;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:12.893;Felipe;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+2;2026-12-17 05:46:12.898;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:12.902;Elena;EquipoB;RONDA_RESUELTA;ronda=1,puntos=3,total=3,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+2;2026-12-17 05:46:12.907;Elena;EquipoB;TURNO;ronda=2
+2;2026-12-17 05:46:14.917;Elena;EquipoB;ELIGE;BAJO,ronda=2
+2;2026-12-17 05:46:14.928;Carla;EquipoA;TURNO;ronda=2
+2;2026-12-17 05:46:16.359;Carla;EquipoA;ELIGE;BAJO,ronda=2
+2;2026-12-17 05:46:16.369;Ana;EquipoB;TURNO;ronda=2
+2;2026-12-17 05:46:19.377;Ana;EquipoB;ELIGE;MEDIO,ronda=2
+2;2026-12-17 05:46:19.386;Felipe;EquipoA;TURNO;ronda=2
+2;2026-12-17 05:46:21.357;Felipe;EquipoA;ELIGE;MEDIO,ronda=2
+2;2026-12-17 05:46:21.367;Carla;EquipoA;RONDA_RESUELTA;ronda=2,puntos=1,total=2,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:21.371;Felipe;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+2;2026-12-17 05:46:21.374;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=3,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+2;2026-12-17 05:46:21.378;Elena;EquipoB;RONDA_RESUELTA;ronda=2,puntos=1,total=4,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:21.382;Elena;EquipoB;TURNO;ronda=3
+2;2026-12-17 05:46:22.688;Elena;EquipoB;ELIGE;BAJO,ronda=3
+2;2026-12-17 05:46:22.697;Carla;EquipoA;TURNO;ronda=3
+2;2026-12-17 05:46:25.912;Carla;EquipoA;ELIGE;BAJO,ronda=3
+2;2026-12-17 05:46:25.925;Ana;EquipoB;TURNO;ronda=3
+2;2026-12-17 05:46:26.619;Ana;EquipoB;ELIGE;MEDIO,ronda=3
+2;2026-12-17 05:46:26.625;Felipe;EquipoA;TURNO;ronda=3
+2;2026-12-17 05:46:27.659;Felipe;EquipoA;ELIGE;MEDIO,ronda=3
+2;2026-12-17 05:46:27.668;Carla;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=3,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:27.672;Felipe;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=6,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+2;2026-12-17 05:46:27.676;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=5,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+2;2026-12-17 05:46:27.680;Elena;EquipoB;RONDA_RESUELTA;ronda=3,puntos=1,total=5,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+2;2026-12-17 05:46:27.686;-;-;ESTADO;ACTIVO->TERMINADO
+2;2026-12-17 05:46:27.689;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=9,EquipoB=10
+2;2026-12-17 05:46:27.693;Elena;EquipoB;DESCONECTA;-
+2;2026-12-17 05:46:27.698;Carla;EquipoA;DESCONECTA;-
+2;2026-12-17 05:46:27.702;Ana;EquipoB;DESCONECTA;-
+2;2026-12-17 05:46:27.707;Felipe;EquipoA;DESCONECTA;-
+3;2026-12-17 05:46:29.848;Diego;-;CONECTA;-
+3;2026-12-17 05:46:29.907;Diego;-;RONDAS;6
+3;2026-12-17 05:46:30.000;Ana;-;CONECTA;-
+3;2026-12-17 05:46:30.301;Bruno;-;CONECTA;-
+3;2026-12-17 05:46:30.596;Felipe;EquipoA;CONECTA;-
+3;2026-12-17 05:46:30.602;Bruno;EquipoA;ASIGNA_EQUIPO;-
+3;2026-12-17 05:46:30.606;Felipe;EquipoA;ASIGNA_EQUIPO;-
+3;2026-12-17 05:46:30.610;Diego;EquipoB;ASIGNA_EQUIPO;-
+3;2026-12-17 05:46:30.614;Ana;EquipoB;ASIGNA_EQUIPO;-
+3;2026-12-17 05:46:30.618;-;-;INICIO_PARTIDA;rondas=6
+3;2026-12-17 05:46:30.622;-;-;ESTADO;ESPERANDO->ACTIVO
+3;2026-12-17 05:46:30.626;Diego;EquipoB;TURNO;ronda=1
+3;2026-12-17 05:46:31.478;Diego;EquipoB;ELIGE;MEDIO,ronda=1
+3;2026-12-17 05:46:31.488;Felipe;EquipoA;TURNO;ronda=1
+3;2026-12-17 05:46:32.533;Felipe;EquipoA;ELIGE;BAJO,ronda=1
+3;2026-12-17 05:46:32.543;Ana;EquipoB;TURNO;ronda=1
+3;2026-12-17 05:46:34.816;Ana;EquipoB;ELIGE;BAJO,ronda=1
+3;2026-12-17 05:46:34.827;Bruno;EquipoA;TURNO;ronda=1
+3;2026-12-17 05:46:35.169;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+3;2026-12-17 05:46:35.176;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+3;2026-12-17 05:46:35.180;Felipe;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+3;2026-12-17 05:46:35.185;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+3;2026-12-17 05:46:35.189;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+3;2026-12-17 05:46:35.193;Diego;EquipoB;TURNO;ronda=2
+3;2026-12-17 05:46:36.547;Diego;EquipoB;ELIGE;MEDIO,ronda=2
+3;2026-12-17 05:46:36.557;Felipe;EquipoA;TURNO;ronda=2
+3;2026-12-17 05:46:38.105;Felipe;EquipoA;ELIGE;MEDIO,ronda=2
+3;2026-12-17 05:46:38.117;Ana;EquipoB;TURNO;ronda=2
+3;2026-12-17 05:46:39.755;Ana;EquipoB;ELIGE;BAJO,ronda=2
+3;2026-12-17 05:46:39.766;Bruno;EquipoA;TURNO;ronda=2
+3;2026-12-17 05:46:40.162;Bruno;EquipoA;ELIGE;MEDIO,ronda=2
+3;2026-12-17 05:46:40.169;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=2,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+3;2026-12-17 05:46:40.172;Felipe;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=3,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+3;2026-12-17 05:46:40.176;Diego;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+3;2026-12-17 05:46:40.180;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=1,total=6,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+3;2026-12-17 05:46:40.184;Diego;EquipoB;TURNO;ronda=3
+3;2026-12-17 05:46:41.068;Diego;EquipoB;ELIGE;MEDIO,ronda=3
+3;2026-12-17 05:46:41.085;Felipe;EquipoA;TURNO;ronda=3
+3;2026-12-17 05:46:41.880;Felipe;EquipoA;ELIGE;BAJO,ronda=3
+3;2026-12-17 05:46:41.887;Ana;EquipoB;TURNO;ronda=3
+3;2026-12-17 05:46:42.747;Ana;EquipoB;ELIGE;MEDIO,ronda=3
+3;2026-12-17 05:46:42.756;Bruno;EquipoA;TURNO;ronda=3
+3;2026-12-17 05:46:43.684;Bruno;EquipoA;ELIGE;ALTO,ronda=3
+3;2026-12-17 05:46:43.691;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=3,total=5,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+3;2026-12-17 05:46:43.695;Felipe;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=4,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+3;2026-12-17 05:46:43.700;Diego;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=6,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+3;2026-12-17 05:46:43.704;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=8,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+3;2026-12-17 05:46:43.708;Diego;EquipoB;TURNO;ronda=4
+3;2026-12-17 05:46:44.342;Diego;EquipoB;ELIGE;ALTO,ronda=4
+3;2026-12-17 05:46:44.353;Felipe;EquipoA;TURNO;ronda=4
+3;2026-12-17 05:46:45.700;Felipe;EquipoA;ELIGE;ALTO,ronda=4
+3;2026-12-17 05:46:45.710;Ana;EquipoB;TURNO;ronda=4
+3;2026-12-17 05:46:46.895;Ana;EquipoB;ELIGE;ALTO,ronda=4
+3;2026-12-17 05:46:46.907;Bruno;EquipoA;TURNO;ronda=4
+3;2026-12-17 05:46:47.307;Bruno;EquipoA;ELIGE;MEDIO,ronda=4
+3;2026-12-17 05:46:47.314;Bruno;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=7,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+3;2026-12-17 05:46:47.319;Felipe;EquipoA;RONDA_RESUELTA;ronda=4,puntos=3,total=7,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+3;2026-12-17 05:46:47.322;Diego;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=9,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+3;2026-12-17 05:46:47.326;Ana;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=11,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+3;2026-12-17 05:46:47.330;Diego;EquipoB;TURNO;ronda=5
+3;2026-12-17 05:46:47.762;Diego;EquipoB;ELIGE;ALTO,ronda=5
+3;2026-12-17 05:46:47.769;Bruno;EquipoA;TURNO;ronda=5
+3;2026-12-17 05:46:48.302;Bruno;EquipoA;ELIGE;MEDIO,ronda=5
+3;2026-12-17 05:46:48.312;Ana;EquipoB;TURNO;ronda=5
+3;2026-12-17 05:46:50.338;Ana;EquipoB;ELIGE;ALTO,ronda=5
+3;2026-12-17 05:46:50.347;Felipe;EquipoA;TURNO;ronda=5
+3;2026-12-17 05:46:51.590;Felipe;EquipoA;ELIGE;BAJO,ronda=5
+3;2026-12-17 05:46:51.599;Bruno;EquipoA;RONDA_RESUELTA;ronda=5,puntos=2,total=9,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+3;2026-12-17 05:46:51.603;Felipe;EquipoA;RONDA_RESUELTA;ronda=5,puntos=5,total=12,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+3;2026-12-17 05:46:51.607;Diego;EquipoB;RONDA_RESUELTA;ronda=5,puntos=3,total=12,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+3;2026-12-17 05:46:51.611;Ana;EquipoB;RONDA_RESUELTA;ronda=5,puntos=0,total=11,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+3;2026-12-17 05:46:51.614;Diego;EquipoB;TURNO;ronda=6
+3;2026-12-17 05:46:52.367;Diego;EquipoB;ELIGE;ALTO,ronda=6
+3;2026-12-17 05:46:52.374;Bruno;EquipoA;TURNO;ronda=6
+3;2026-12-17 05:46:52.975;Bruno;EquipoA;ELIGE;BAJO,ronda=6
+3;2026-12-17 05:46:52.985;Ana;EquipoB;TURNO;ronda=6
+3;2026-12-17 05:46:54.696;Ana;EquipoB;ELIGE;BAJO,ronda=6
+3;2026-12-17 05:46:54.707;Felipe;EquipoA;TURNO;ronda=6
+3;2026-12-17 05:46:56.227;Felipe;EquipoA;ELIGE;MEDIO,ronda=6
+3;2026-12-17 05:46:56.238;Bruno;EquipoA;RONDA_RESUELTA;ronda=6,puntos=5,total=14,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+3;2026-12-17 05:46:56.242;Felipe;EquipoA;RONDA_RESUELTA;ronda=6,puntos=2,total=14,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+3;2026-12-17 05:46:56.245;Diego;EquipoB;RONDA_RESUELTA;ronda=6,puntos=0,total=12,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+3;2026-12-17 05:46:56.250;Ana;EquipoB;RONDA_RESUELTA;ronda=6,puntos=1,total=12,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+3;2026-12-17 05:46:56.256;-;-;ESTADO;ACTIVO->TERMINADO
+3;2026-12-17 05:46:56.260;-;-;FIN_PARTIDA;ganador=EquipoA,EquipoA=28,EquipoB=24
+3;2026-12-17 05:46:56.265;Diego;EquipoB;DESCONECTA;-
+3;2026-12-17 05:46:56.270;Ana;EquipoB;DESCONECTA;-
+3;2026-12-17 05:46:56.274;Bruno;EquipoA;DESCONECTA;-
+3;2026-12-17 05:46:56.279;Felipe;EquipoA;DESCONECTA;-
+4;2026-12-17 05:46:58.447;Bruno;-;CONECTA;-
+4;2026-12-17 05:46:58.506;Bruno;-;RONDAS;5
+4;2026-12-17 05:46:58.631;Carla;-;CONECTA;-
+4;2026-12-17 05:46:58.923;Elena;-;CONECTA;-
+4;2026-12-17 05:46:59.215;Diego;EquipoA;CONECTA;-
+4;2026-12-17 05:46:59.223;Diego;EquipoA;ASIGNA_EQUIPO;-
+4;2026-12-17 05:46:59.226;Carla;EquipoA;ASIGNA_EQUIPO;-
+4;2026-12-17 05:46:59.230;Elena;EquipoB;ASIGNA_EQUIPO;-
+4;2026-12-17 05:46:59.235;Bruno;EquipoB;ASIGNA_EQUIPO;-
+4;2026-12-17 05:46:59.239;-;-;INICIO_PARTIDA;rondas=5
+4;2026-12-17 05:46:59.244;-;-;ESTADO;ESPERANDO->ACTIVO
+4;2026-12-17 05:46:59.248;Bruno;EquipoB;TURNO;ronda=1
+4;2026-12-17 05:46:59.886;Bruno;EquipoB;ELIGE;ALTO,ronda=1
+4;2026-12-17 05:46:59.894;Carla;EquipoA;TURNO;ronda=1
+4;2026-12-17 05:47:00.745;Carla;EquipoA;ELIGE;BAJO,ronda=1
+4;2026-12-17 05:47:00.755;Elena;EquipoB;TURNO;ronda=1
+4;2026-12-17 05:47:03.011;Elena;EquipoB;ELIGE;MEDIO,ronda=1
+4;2026-12-17 05:47:03.022;Diego;EquipoA;TURNO;ronda=1
+4;2026-12-17 05:47:06.188;Diego;EquipoA;ELIGE;MEDIO,ronda=1
+4;2026-12-17 05:47:06.198;Diego;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+4;2026-12-17 05:47:06.201;Carla;EquipoA;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+4;2026-12-17 05:47:06.207;Elena;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+4;2026-12-17 05:47:06.211;Bruno;EquipoB;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+4;2026-12-17 05:47:06.215;Bruno;EquipoB;TURNO;ronda=2
+4;2026-12-17 05:47:07.226;Bruno;EquipoB;ELIGE;ALTO,ronda=2
+4;2026-12-17 05:47:07.236;Carla;EquipoA;TURNO;ronda=2
+4;2026-12-17 05:47:08.387;Carla;EquipoA;ELIGE;BAJO,ronda=2
+4;2026-12-17 05:47:08.453;Elena;EquipoB;TURNO;ronda=2
+4;2026-12-17 05:47:09.993;Elena;EquipoB;ELIGE;BAJO,ronda=2
+4;2026-12-17 05:47:10.003;Diego;EquipoA;TURNO;ronda=2
+4;2026-12-17 05:47:13.513;Diego;EquipoA;ELIGE;BAJO,ronda=2
+4;2026-12-17 05:47:13.523;Diego;EquipoA;RONDA_RESUELTA;ronda=2,puntos=1,total=3,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+4;2026-12-17 05:47:13.528;Carla;EquipoA;RONDA_RESUELTA;ronda=2,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+4;2026-12-17 05:47:13.532;Elena;EquipoB;RONDA_RESUELTA;ronda=2,puntos=1,total=3,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+4;2026-12-17 05:47:13.536;Bruno;EquipoB;RONDA_RESUELTA;ronda=2,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+4;2026-12-17 05:47:13.540;Carla;EquipoA;TURNO;ronda=3
+4;2026-12-17 05:47:15.326;Carla;EquipoA;ELIGE;BAJO,ronda=3
+4;2026-12-17 05:47:15.339;Elena;EquipoB;TURNO;ronda=3
+4;2026-12-17 05:47:17.471;Elena;EquipoB;ELIGE;ALTO,ronda=3
+4;2026-12-17 05:47:17.480;Bruno;EquipoB;TURNO;ronda=3
+4;2026-12-17 05:47:18.385;Bruno;EquipoB;ELIGE;ALTO,ronda=3
+4;2026-12-17 05:47:18.392;Diego;EquipoA;TURNO;ronda=3
+4;2026-12-17 05:47:19.565;Diego;EquipoA;ELIGE;MEDIO,ronda=3
+4;2026-12-17 05:47:19.575;Diego;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=5,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+4;2026-12-17 05:47:19.579;Carla;EquipoA;RONDA_RESUELTA;ronda=3,puntos=5,total=15,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+4;2026-12-17 05:47:19.582;Elena;EquipoB;RONDA_RESUELTA;ronda=3,puntos=0,total=3,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+4;2026-12-17 05:47:19.586;Bruno;EquipoB;RONDA_RESUELTA;ronda=3,puntos=3,total=3,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+4;2026-12-17 05:47:19.590;Carla;EquipoA;TURNO;ronda=4
+4;2026-12-17 05:47:20.314;Carla;EquipoA;ELIGE;MEDIO,ronda=4
+4;2026-12-17 05:47:20.323;Elena;EquipoB;TURNO;ronda=4
+4;2026-12-17 05:47:21.912;Elena;EquipoB;ELIGE;ALTO,ronda=4
+4;2026-12-17 05:47:21.922;Bruno;EquipoB;TURNO;ronda=4
+4;2026-12-17 05:47:22.337;Bruno;EquipoB;ELIGE;ALTO,ronda=4
+4;2026-12-17 05:47:22.343;Diego;EquipoA;TURNO;ronda=4
+4;2026-12-17 05:47:23.681;Diego;EquipoA;ELIGE;BAJO,ronda=4
+4;2026-12-17 05:47:23.692;Diego;EquipoA;RONDA_RESUELTA;ronda=4,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+4;2026-12-17 05:47:23.696;Carla;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=17,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+4;2026-12-17 05:47:23.705;Elena;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=6,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+4;2026-12-17 05:47:23.709;Bruno;EquipoB;RONDA_RESUELTA;ronda=4,puntos=0,total=3,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+4;2026-12-17 05:47:23.714;Carla;EquipoA;TURNO;ronda=5
+4;2026-12-17 05:47:24.618;Carla;EquipoA;ELIGE;BAJO,ronda=5
+4;2026-12-17 05:47:24.626;Elena;EquipoB;TURNO;ronda=5
+4;2026-12-17 05:47:26.175;Elena;EquipoB;ELIGE;MEDIO,ronda=5
+4;2026-12-17 05:47:26.185;Bruno;EquipoB;TURNO;ronda=5
+4;2026-12-17 05:47:27.329;Bruno;EquipoB;ELIGE;MEDIO,ronda=5
+4;2026-12-17 05:47:27.340;Diego;EquipoA;TURNO;ronda=5
+4;2026-12-17 05:47:28.617;Diego;EquipoA;ELIGE;BAJO,ronda=5
+4;2026-12-17 05:47:28.627;Diego;EquipoA;RONDA_RESUELTA;ronda=5,puntos=1,total=11,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+4;2026-12-17 05:47:28.632;Carla;EquipoA;RONDA_RESUELTA;ronda=5,puntos=1,total=18,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+4;2026-12-17 05:47:28.635;Elena;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=8,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+4;2026-12-17 05:47:28.639;Bruno;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=5,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+4;2026-12-17 05:47:28.646;-;-;ESTADO;ACTIVO->TERMINADO
+4;2026-12-17 05:47:28.650;-;-;FIN_PARTIDA;ganador=EquipoA,EquipoA=29,EquipoB=13
+4;2026-12-17 05:47:28.653;Bruno;EquipoB;DESCONECTA;-
+4;2026-12-17 05:47:28.657;Carla;EquipoA;DESCONECTA;-
+4;2026-12-17 05:47:28.662;Elena;EquipoB;DESCONECTA;-
+4;2026-12-17 05:47:28.666;Diego;EquipoA;DESCONECTA;-
+5;2026-12-17 05:47:33.466;Ana;-;CONECTA;-
+5;2026-12-17 05:47:33.524;Ana;-;RONDAS;3
+5;2026-12-17 05:47:33.622;Diego;-;CONECTA;-
+5;2026-12-17 05:47:33.918;Bruno;-;CONECTA;-
+5;2026-12-17 05:47:34.206;Carla;EquipoA;CONECTA;-
+5;2026-12-17 05:47:34.214;Bruno;EquipoA;ASIGNA_EQUIPO;-
+5;2026-12-17 05:47:34.218;Carla;EquipoA;ASIGNA_EQUIPO;-
+5;2026-12-17 05:47:34.221;Diego;EquipoB;ASIGNA_EQUIPO;-
+5;2026-12-17 05:47:34.224;Ana;EquipoB;ASIGNA_EQUIPO;-
+5;2026-12-17 05:47:34.228;-;-;INICIO_PARTIDA;rondas=3
+5;2026-12-17 05:47:34.232;-;-;ESTADO;ESPERANDO->ACTIVO
+5;2026-12-17 05:47:34.235;Ana;EquipoB;TURNO;ronda=1
+5;2026-12-17 05:47:35.620;Ana;EquipoB;ELIGE;BAJO,ronda=1
+5;2026-12-17 05:47:35.630;Carla;EquipoA;TURNO;ronda=1
+5;2026-12-17 05:47:36.542;Carla;EquipoA;ELIGE;ALTO,ronda=1
+5;2026-12-17 05:47:36.550;Diego;EquipoB;TURNO;ronda=1
+5;2026-12-17 05:47:38.024;Diego;EquipoB;ELIGE;BAJO,ronda=1
+5;2026-12-17 05:47:38.034;Bruno;EquipoA;TURNO;ronda=1
+5;2026-12-17 05:47:38.570;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+5;2026-12-17 05:47:38.577;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+5;2026-12-17 05:47:38.580;Carla;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+5;2026-12-17 05:47:38.584;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+5;2026-12-17 05:47:38.588;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+5;2026-12-17 05:47:38.592;Ana;EquipoB;TURNO;ronda=2
+5;2026-12-17 05:47:40.747;Ana;EquipoB;ELIGE;MEDIO,ronda=2
+5;2026-12-17 05:47:40.757;Carla;EquipoA;TURNO;ronda=2
+5;2026-12-17 05:47:41.335;Carla;EquipoA;ELIGE;BAJO,ronda=2
+5;2026-12-17 05:47:41.342;Diego;EquipoB;TURNO;ronda=2
+5;2026-12-17 05:47:42.050;Diego;EquipoB;ELIGE;BAJO,ronda=2
+5;2026-12-17 05:47:42.059;Bruno;EquipoA;TURNO;ronda=2
+5;2026-12-17 05:47:43.185;Bruno;EquipoA;ELIGE;ALTO,ronda=2
+5;2026-12-17 05:47:43.201;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+5;2026-12-17 05:47:43.208;Carla;EquipoA;RONDA_RESUELTA;ronda=2,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+5;2026-12-17 05:47:43.213;Diego;EquipoB;RONDA_RESUELTA;ronda=2,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+5;2026-12-17 05:47:43.218;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=7,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+5;2026-12-17 05:47:43.223;Ana;EquipoB;TURNO;ronda=3
+5;2026-12-17 05:47:44.998;Ana;EquipoB;ELIGE;MEDIO,ronda=3
+5;2026-12-17 05:47:45.008;Bruno;EquipoA;TURNO;ronda=3
+5;2026-12-17 05:47:46.703;Bruno;EquipoA;ELIGE;BAJO,ronda=3
+5;2026-12-17 05:47:46.713;Diego;EquipoB;TURNO;ronda=3
+5;2026-12-17 05:47:47.739;Diego;EquipoB;ELIGE;MEDIO,ronda=3
+5;2026-12-17 05:47:47.749;Carla;EquipoA;TURNO;ronda=3
+5;2026-12-17 05:47:48.643;Carla;EquipoA;ELIGE;BAJO,ronda=3
+5;2026-12-17 05:47:48.653;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+5;2026-12-17 05:47:48.656;Carla;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=2,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+5;2026-12-17 05:47:48.660;Diego;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=12,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+5;2026-12-17 05:47:48.663;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=9,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+5;2026-12-17 05:47:48.667;-;-;ESTADO;ACTIVO->TERMINADO
+5;2026-12-17 05:47:48.670;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=3,EquipoB=21
+5;2026-12-17 05:47:48.674;Ana;EquipoB;DESCONECTA;-
+5;2026-12-17 05:47:48.678;Diego;EquipoB;DESCONECTA;-
+5;2026-12-17 05:47:48.683;Bruno;EquipoA;DESCONECTA;-
+5;2026-12-17 05:47:48.690;Carla;EquipoA;DESCONECTA;-
+6;2026-12-17 05:47:50.942;Diego;-;CONECTA;-
+6;2026-12-17 05:47:50.999;Diego;-;RONDAS;6
+6;2026-12-17 05:47:51.099;Elena;-;CONECTA;-
+6;2026-12-17 05:47:51.394;Carla;-;CONECTA;-
+6;2026-12-17 05:47:51.688;Bruno;EquipoA;CONECTA;-
+6;2026-12-17 05:47:51.696;Carla;EquipoA;ASIGNA_EQUIPO;-
+6;2026-12-17 05:47:51.700;Bruno;EquipoA;ASIGNA_EQUIPO;-
+6;2026-12-17 05:47:51.705;Elena;EquipoB;ASIGNA_EQUIPO;-
+6;2026-12-17 05:47:51.709;Diego;EquipoB;ASIGNA_EQUIPO;-
+6;2026-12-17 05:47:51.714;-;-;INICIO_PARTIDA;rondas=6
+6;2026-12-17 05:47:51.718;-;-;ESTADO;ESPERANDO->ACTIVO
+6;2026-12-17 05:47:51.723;Diego;EquipoB;TURNO;ronda=1
+6;2026-12-17 05:47:52.311;Diego;EquipoB;ELIGE;MEDIO,ronda=1
+6;2026-12-17 05:47:52.319;Carla;EquipoA;TURNO;ronda=1
+6;2026-12-17 05:47:53.407;Carla;EquipoA;ELIGE;BAJO,ronda=1
+6;2026-12-17 05:47:53.417;Elena;EquipoB;TURNO;ronda=1
+6;2026-12-17 05:47:54.629;Elena;EquipoB;ELIGE;BAJO,ronda=1
+6;2026-12-17 05:47:54.638;Bruno;EquipoA;TURNO;ronda=1
+6;2026-12-17 05:47:55.545;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+6;2026-12-17 05:47:55.551;Carla;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+6;2026-12-17 05:47:55.556;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+6;2026-12-17 05:47:55.562;Elena;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+6;2026-12-17 05:47:55.565;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+6;2026-12-17 05:47:55.569;Elena;EquipoB;TURNO;ronda=2
+6;2026-12-17 05:47:57.212;Elena;EquipoB;ELIGE;BAJO,ronda=2
+6;2026-12-17 05:47:57.222;Carla;EquipoA;TURNO;ronda=2
+6;2026-12-17 05:47:58.025;Carla;EquipoA;ELIGE;MEDIO,ronda=2
+6;2026-12-17 05:47:58.033;Diego;EquipoB;TURNO;ronda=2
+6;2026-12-17 05:47:58.764;Diego;EquipoB;ELIGE;MEDIO,ronda=2
+6;2026-12-17 05:47:58.774;Bruno;EquipoA;TURNO;ronda=2
+6;2026-12-17 05:47:59.373;Bruno;EquipoA;ELIGE;ALTO,ronda=2
+6;2026-12-17 05:47:59.380;Carla;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=3,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+6;2026-12-17 05:47:59.384;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=3,total=3,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+6;2026-12-17 05:47:59.387;Elena;EquipoB;RONDA_RESUELTA;ronda=2,puntos=1,total=6,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+6;2026-12-17 05:47:59.391;Diego;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+6;2026-12-17 05:47:59.395;Diego;EquipoB;TURNO;ronda=3
+6;2026-12-17 05:48:00.587;Diego;EquipoB;ELIGE;ALTO,ronda=3
+6;2026-12-17 05:48:00.638;Carla;EquipoA;TURNO;ronda=3
+6;2026-12-17 05:48:01.437;Carla;EquipoA;ELIGE;ALTO,ronda=3
+6;2026-12-17 05:48:01.444;Elena;EquipoB;TURNO;ronda=3
+6;2026-12-17 05:48:03.496;Elena;EquipoB;ELIGE;MEDIO,ronda=3
+6;2026-12-17 05:48:03.505;Bruno;EquipoA;TURNO;ronda=3
+6;2026-12-17 05:48:04.357;Bruno;EquipoA;ELIGE;BAJO,ronda=3
+6;2026-12-17 05:48:04.366;Carla;EquipoA;RONDA_RESUELTA;ronda=3,puntos=3,total=6,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+6;2026-12-17 05:48:04.370;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=4,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+6;2026-12-17 05:48:04.374;Elena;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=8,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+6;2026-12-17 05:48:04.378;Diego;EquipoB;RONDA_RESUELTA;ronda=3,puntos=3,total=7,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+6;2026-12-17 05:48:04.387;Elena;EquipoB;TURNO;ronda=4
+6;2026-12-17 05:48:05.444;Elena;EquipoB;ELIGE;ALTO,ronda=4
+6;2026-12-17 05:48:05.453;Carla;EquipoA;TURNO;ronda=4
+6;2026-12-17 05:48:07.616;Carla;EquipoA;ELIGE;MEDIO,ronda=4
+6;2026-12-17 05:48:07.625;Diego;EquipoB;TURNO;ronda=4
+6;2026-12-17 05:48:08.412;Diego;EquipoB;ELIGE;ALTO,ronda=4
+6;2026-12-17 05:48:08.418;Bruno;EquipoA;TURNO;ronda=4
+6;2026-12-17 05:48:09.885;Bruno;EquipoA;ELIGE;MEDIO,ronda=4
+6;2026-12-17 05:48:09.895;Carla;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=8,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+6;2026-12-17 05:48:09.901;Bruno;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=6,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+6;2026-12-17 05:48:09.904;Elena;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=11,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+6;2026-12-17 05:48:09.908;Diego;EquipoB;RONDA_RESUELTA;ronda=4,puntos=3,total=10,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+6;2026-12-17 05:48:09.912;Elena;EquipoB;TURNO;ronda=5
+6;2026-12-17 05:48:11.863;Elena;EquipoB;ELIGE;MEDIO,ronda=5
+6;2026-12-17 05:48:11.872;Carla;EquipoA;TURNO;ronda=5
+6;2026-12-17 05:48:13.256;Carla;EquipoA;ELIGE;ALTO,ronda=5
+6;2026-12-17 05:48:13.265;Diego;EquipoB;TURNO;ronda=5
+6;2026-12-17 05:48:14.387;Diego;EquipoB;ELIGE;MEDIO,ronda=5
+6;2026-12-17 05:48:14.403;Bruno;EquipoA;TURNO;ronda=5
+6;2026-12-17 05:48:15.001;Bruno;EquipoA;ELIGE;ALTO,ronda=5
+6;2026-12-17 05:48:15.008;Carla;EquipoA;RONDA_RESUELTA;ronda=5,puntos=3,total=11,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+6;2026-12-17 05:48:15.012;Bruno;EquipoA;RONDA_RESUELTA;ronda=5,puntos=3,total=9,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+6;2026-12-17 05:48:15.016;Elena;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=13,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+6;2026-12-17 05:48:15.019;Diego;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=12,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+6;2026-12-17 05:48:15.023;Elena;EquipoB;TURNO;ronda=6
+6;2026-12-17 05:48:16.515;Elena;EquipoB;ELIGE;ALTO,ronda=6
+6;2026-12-17 05:48:16.524;Carla;EquipoA;TURNO;ronda=6
+6;2026-12-17 05:48:17.873;Carla;EquipoA;ELIGE;ALTO,ronda=6
+6;2026-12-17 05:48:17.882;Diego;EquipoB;TURNO;ronda=6
+6;2026-12-17 05:48:18.896;Diego;EquipoB;ELIGE;MEDIO,ronda=6
+6;2026-12-17 05:48:18.905;Bruno;EquipoA;TURNO;ronda=6
+6;2026-12-17 05:48:19.349;Bruno;EquipoA;ELIGE;MEDIO,ronda=6
+6;2026-12-17 05:48:19.358;Carla;EquipoA;RONDA_RESUELTA;ronda=6,puntos=3,total=14,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+6;2026-12-17 05:48:19.362;Bruno;EquipoA;RONDA_RESUELTA;ronda=6,puntos=2,total=11,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+6;2026-12-17 05:48:19.366;Elena;EquipoB;RONDA_RESUELTA;ronda=6,puntos=3,total=16,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+6;2026-12-17 05:48:19.370;Diego;EquipoB;RONDA_RESUELTA;ronda=6,puntos=2,total=14,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+6;2026-12-17 05:48:19.374;-;-;ESTADO;ACTIVO->TERMINADO
+6;2026-12-17 05:48:19.378;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=25,EquipoB=30
+6;2026-12-17 05:48:19.383;Diego;EquipoB;DESCONECTA;-
+6;2026-12-17 05:48:19.388;Elena;EquipoB;DESCONECTA;-
+6;2026-12-17 05:48:19.394;Carla;EquipoA;DESCONECTA;-
+6;2026-12-17 05:48:19.400;Bruno;EquipoA;DESCONECTA;-
+7;2026-12-17 05:48:21.603;Felipe;-;CONECTA;-
+7;2026-12-17 05:48:21.662;Felipe;-;RONDAS;3
+7;2026-12-17 05:48:21.754;Elena;-;CONECTA;-
+7;2026-12-17 05:48:22.066;Ana;-;CONECTA;-
+7;2026-12-17 05:48:22.383;Carla;EquipoA;CONECTA;-
+7;2026-12-17 05:48:22.390;Felipe;EquipoA;ASIGNA_EQUIPO;-
+7;2026-12-17 05:48:22.395;Carla;EquipoA;ASIGNA_EQUIPO;-
+7;2026-12-17 05:48:22.399;Elena;EquipoB;ASIGNA_EQUIPO;-
+7;2026-12-17 05:48:22.403;Ana;EquipoB;ASIGNA_EQUIPO;-
+7;2026-12-17 05:48:22.406;-;-;INICIO_PARTIDA;rondas=3
+7;2026-12-17 05:48:22.410;-;-;ESTADO;ESPERANDO->ACTIVO
+7;2026-12-17 05:48:22.413;Felipe;EquipoA;TURNO;ronda=1
+7;2026-12-17 05:48:24.349;Felipe;EquipoA;ELIGE;MEDIO,ronda=1
+7;2026-12-17 05:48:24.358;Ana;EquipoB;TURNO;ronda=1
+7;2026-12-17 05:48:25.948;Ana;EquipoB;ELIGE;MEDIO,ronda=1
+7;2026-12-17 05:48:25.957;Elena;EquipoB;TURNO;ronda=1
+7;2026-12-17 05:48:28.838;Elena;EquipoB;ELIGE;BAJO,ronda=1
+7;2026-12-17 05:48:28.849;Carla;EquipoA;TURNO;ronda=1
+7;2026-12-17 05:48:30.059;Carla;EquipoA;ELIGE;MEDIO,ronda=1
+7;2026-12-17 05:48:30.069;Felipe;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+7;2026-12-17 05:48:30.074;Carla;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+7;2026-12-17 05:48:30.078;Elena;EquipoB;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+7;2026-12-17 05:48:30.082;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+7;2026-12-17 05:48:30.089;Felipe;EquipoA;TURNO;ronda=2
+7;2026-12-17 05:48:32.308;Felipe;EquipoA;ELIGE;MEDIO,ronda=2
+7;2026-12-17 05:48:32.318;Elena;EquipoB;TURNO;ronda=2
+7;2026-12-17 05:48:34.066;Elena;EquipoB;ELIGE;BAJO,ronda=2
+7;2026-12-17 05:48:34.076;Ana;EquipoB;TURNO;ronda=2
+7;2026-12-17 05:48:34.702;Ana;EquipoB;ELIGE;MEDIO,ronda=2
+7;2026-12-17 05:48:34.713;Carla;EquipoA;TURNO;ronda=2
+7;2026-12-17 05:48:35.603;Carla;EquipoA;ELIGE;ALTO,ronda=2
+7;2026-12-17 05:48:35.612;Felipe;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+7;2026-12-17 05:48:35.616;Carla;EquipoA;RONDA_RESUELTA;ronda=2,puntos=3,total=5,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+7;2026-12-17 05:48:35.620;Elena;EquipoB;RONDA_RESUELTA;ronda=2,puntos=1,total=2,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+7;2026-12-17 05:48:35.624;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=4,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+7;2026-12-17 05:48:35.628;Felipe;EquipoA;TURNO;ronda=3
+7;2026-12-17 05:48:37.121;Felipe;EquipoA;ELIGE;ALTO,ronda=3
+7;2026-12-17 05:48:37.129;Ana;EquipoB;TURNO;ronda=3
+7;2026-12-17 05:48:38.062;Ana;EquipoB;ELIGE;ALTO,ronda=3
+7;2026-12-17 05:48:38.068;Elena;EquipoB;TURNO;ronda=3
+7;2026-12-17 05:48:41.621;Elena;EquipoB;ELIGE;MEDIO,ronda=3
+7;2026-12-17 05:48:41.631;Carla;EquipoA;TURNO;ronda=3
+7;2026-12-17 05:48:43.028;Carla;EquipoA;ELIGE;BAJO,ronda=3
+7;2026-12-17 05:48:43.038;Felipe;EquipoA;RONDA_RESUELTA;ronda=3,puntos=3,total=7,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+7;2026-12-17 05:48:43.042;Carla;EquipoA;RONDA_RESUELTA;ronda=3,puntos=1,total=6,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+7;2026-12-17 05:48:43.046;Elena;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=4,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+7;2026-12-17 05:48:43.049;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=3,total=7,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+7;2026-12-17 05:48:43.053;-;-;ESTADO;ACTIVO->TERMINADO
+7;2026-12-17 05:48:43.057;-;-;FIN_PARTIDA;ganador=EquipoA,EquipoA=13,EquipoB=11
+7;2026-12-17 05:48:43.062;Felipe;EquipoA;DESCONECTA;-
+7;2026-12-17 05:48:43.066;Elena;EquipoB;DESCONECTA;-
+7;2026-12-17 05:48:43.071;Ana;EquipoB;DESCONECTA;-
+7;2026-12-17 05:48:43.074;Carla;EquipoA;DESCONECTA;-
+8;2026-12-17 05:48:45.374;Bruno;-;CONECTA;-
+8;2026-12-17 05:48:45.433;Bruno;-;RONDAS;3
+8;2026-12-17 05:48:45.540;Felipe;-;CONECTA;-
+8;2026-12-17 05:48:45.837;Carla;-;CONECTA;-
+8;2026-12-17 05:48:46.131;Elena;EquipoA;CONECTA;-
+8;2026-12-17 05:48:46.139;Bruno;EquipoA;ASIGNA_EQUIPO;-
+8;2026-12-17 05:48:46.142;Elena;EquipoA;ASIGNA_EQUIPO;-
+8;2026-12-17 05:48:46.146;Felipe;EquipoB;ASIGNA_EQUIPO;-
+8;2026-12-17 05:48:46.150;Carla;EquipoB;ASIGNA_EQUIPO;-
+8;2026-12-17 05:48:46.154;-;-;INICIO_PARTIDA;rondas=3
+8;2026-12-17 05:48:46.158;-;-;ESTADO;ESPERANDO->ACTIVO
+8;2026-12-17 05:48:46.162;Bruno;EquipoA;TURNO;ronda=1
+8;2026-12-17 05:48:47.132;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+8;2026-12-17 05:48:47.140;Carla;EquipoB;TURNO;ronda=1
+8;2026-12-17 05:48:47.671;Carla;EquipoB;ELIGE;BAJO,ronda=1
+8;2026-12-17 05:48:47.678;Felipe;EquipoB;TURNO;ronda=1
+8;2026-12-17 05:48:49.507;Felipe;EquipoB;ELIGE;MEDIO,ronda=1
+8;2026-12-17 05:48:49.517;Elena;EquipoA;TURNO;ronda=1
+8;2026-12-17 05:48:51.621;Elena;EquipoA;ELIGE;ALTO,ronda=1
+8;2026-12-17 05:48:51.631;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+8;2026-12-17 05:48:51.634;Elena;EquipoA;RONDA_RESUELTA;ronda=1,puntos=3,total=3,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+8;2026-12-17 05:48:51.638;Felipe;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+8;2026-12-17 05:48:51.642;Carla;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+8;2026-12-17 05:48:51.646;Bruno;EquipoA;TURNO;ronda=2
+8;2026-12-17 05:48:51.987;Bruno;EquipoA;ELIGE;ALTO,ronda=2
+8;2026-12-17 05:48:51.994;Felipe;EquipoB;TURNO;ronda=2
+8;2026-12-17 05:48:52.798;Felipe;EquipoB;ELIGE;BAJO,ronda=2
+8;2026-12-17 05:48:52.812;Carla;EquipoB;TURNO;ronda=2
+8;2026-12-17 05:48:53.826;Carla;EquipoB;ELIGE;BAJO,ronda=2
+8;2026-12-17 05:48:53.837;Elena;EquipoA;TURNO;ronda=2
+8;2026-12-17 05:48:55.953;Elena;EquipoA;ELIGE;ALTO,ronda=2
+8;2026-12-17 05:48:55.962;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+8;2026-12-17 05:48:55.966;Elena;EquipoA;RONDA_RESUELTA;ronda=2,puntos=0,total=3,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+8;2026-12-17 05:48:55.970;Felipe;EquipoB;RONDA_RESUELTA;ronda=2,puntos=5,total=7,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+8;2026-12-17 05:48:55.974;Carla;EquipoB;RONDA_RESUELTA;ronda=2,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+8;2026-12-17 05:48:55.978;Bruno;EquipoA;TURNO;ronda=3
+8;2026-12-17 05:48:57.072;Bruno;EquipoA;ELIGE;BAJO,ronda=3
+8;2026-12-17 05:48:57.081;Felipe;EquipoB;TURNO;ronda=3
+8;2026-12-17 05:48:58.038;Felipe;EquipoB;ELIGE;ALTO,ronda=3
+8;2026-12-17 05:48:58.045;Carla;EquipoB;TURNO;ronda=3
+8;2026-12-17 05:48:59.631;Carla;EquipoB;ELIGE;MEDIO,ronda=3
+8;2026-12-17 05:48:59.641;Elena;EquipoA;TURNO;ronda=3
+8;2026-12-17 05:49:02.462;Elena;EquipoA;ELIGE;ALTO,ronda=3
+8;2026-12-17 05:49:02.472;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+8;2026-12-17 05:49:02.476;Elena;EquipoA;RONDA_RESUELTA;ronda=3,puntos=3,total=6,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+8;2026-12-17 05:49:02.480;Felipe;EquipoB;RONDA_RESUELTA;ronda=3,puntos=0,total=7,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+8;2026-12-17 05:49:02.485;Carla;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=12,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+8;2026-12-17 05:49:02.489;-;-;ESTADO;ACTIVO->TERMINADO
+8;2026-12-17 05:49:02.493;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=11,EquipoB=19
+8;2026-12-17 05:49:02.497;Bruno;EquipoA;DESCONECTA;-
+8;2026-12-17 05:49:02.502;Felipe;EquipoB;DESCONECTA;-
+8;2026-12-17 05:49:02.507;Carla;EquipoB;DESCONECTA;-
+8;2026-12-17 05:49:02.511;Elena;EquipoA;DESCONECTA;-
+9;2026-12-17 05:49:07.797;Bruno;-;CONECTA;-
+9;2026-12-17 05:49:07.866;Bruno;-;RONDAS;5
+9;2026-12-17 05:49:07.968;Elena;-;CONECTA;-
+9;2026-12-17 05:49:08.259;Diego;-;CONECTA;-
+9;2026-12-17 05:49:08.560;Felipe;EquipoB;CONECTA;-
+9;2026-12-17 05:49:08.569;Bruno;EquipoA;ASIGNA_EQUIPO;-
+9;2026-12-17 05:49:08.572;Elena;EquipoA;ASIGNA_EQUIPO;-
+9;2026-12-17 05:49:08.575;Felipe;EquipoB;ASIGNA_EQUIPO;-
+9;2026-12-17 05:49:08.579;Diego;EquipoB;ASIGNA_EQUIPO;-
+9;2026-12-17 05:49:08.583;-;-;INICIO_PARTIDA;rondas=5
+9;2026-12-17 05:49:08.587;-;-;ESTADO;ESPERANDO->ACTIVO
+9;2026-12-17 05:49:08.590;Bruno;EquipoA;TURNO;ronda=1
+9;2026-12-17 05:49:09.173;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+9;2026-12-17 05:49:09.179;Felipe;EquipoB;TURNO;ronda=1
+9;2026-12-17 05:49:09.782;Felipe;EquipoB;ELIGE;ALTO,ronda=1
+9;2026-12-17 05:49:09.791;Elena;EquipoA;TURNO;ronda=1
+9;2026-12-17 05:49:10.828;Elena;EquipoA;ELIGE;MEDIO,ronda=1
+9;2026-12-17 05:49:10.836;Diego;EquipoB;TURNO;ronda=1
+9;2026-12-17 05:49:12.895;Diego;EquipoB;ELIGE;ALTO,ronda=1
+9;2026-12-17 05:49:12.906;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=3,total=3,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+9;2026-12-17 05:49:12.913;Elena;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+9;2026-12-17 05:49:12.917;Felipe;EquipoB;RONDA_RESUELTA;ronda=1,puntos=3,total=3,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+9;2026-12-17 05:49:12.921;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=3,total=3,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+9;2026-12-17 05:49:12.925;Bruno;EquipoA;TURNO;ronda=2
+9;2026-12-17 05:49:13.678;Bruno;EquipoA;ELIGE;ALTO,ronda=2
+9;2026-12-17 05:49:13.684;Diego;EquipoB;TURNO;ronda=2
+9;2026-12-17 05:49:15.041;Diego;EquipoB;ELIGE;MEDIO,ronda=2
+9;2026-12-17 05:49:15.054;Elena;EquipoA;TURNO;ronda=2
+9;2026-12-17 05:49:18.123;Elena;EquipoA;ELIGE;ALTO,ronda=2
+9;2026-12-17 05:49:18.134;Felipe;EquipoB;TURNO;ronda=2
+9;2026-12-17 05:49:19.865;Felipe;EquipoB;ELIGE;BAJO,ronda=2
+9;2026-12-17 05:49:19.874;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=3,total=6,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+9;2026-12-17 05:49:19.883;Elena;EquipoA;RONDA_RESUELTA;ronda=2,puntos=0,total=2,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+9;2026-12-17 05:49:19.886;Felipe;EquipoB;RONDA_RESUELTA;ronda=2,puntos=5,total=8,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+9;2026-12-17 05:49:19.892;Diego;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=5,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+9;2026-12-17 05:49:19.897;Bruno;EquipoA;TURNO;ronda=3
+9;2026-12-17 05:49:20.629;Bruno;EquipoA;ELIGE;ALTO,ronda=3
+9;2026-12-17 05:49:20.635;Diego;EquipoB;TURNO;ronda=3
+9;2026-12-17 05:49:21.249;Diego;EquipoB;ELIGE;BAJO,ronda=3
+9;2026-12-17 05:49:21.260;Elena;EquipoA;TURNO;ronda=3
+9;2026-12-17 05:49:22.671;Elena;EquipoA;ELIGE;MEDIO,ronda=3
+9;2026-12-17 05:49:22.680;Felipe;EquipoB;TURNO;ronda=3
+9;2026-12-17 05:49:24.351;Felipe;EquipoB;ELIGE;MEDIO,ronda=3
+9;2026-12-17 05:49:24.362;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=0,total=6,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+9;2026-12-17 05:49:24.365;Elena;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=4,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+9;2026-12-17 05:49:24.369;Felipe;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=10,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+9;2026-12-17 05:49:24.373;Diego;EquipoB;RONDA_RESUELTA;ronda=3,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+9;2026-12-17 05:49:24.377;Bruno;EquipoA;TURNO;ronda=4
+9;2026-12-17 05:49:25.399;Bruno;EquipoA;ELIGE;MEDIO,ronda=4
+9;2026-12-17 05:49:25.408;Felipe;EquipoB;TURNO;ronda=4
+9;2026-12-17 05:49:27.027;Felipe;EquipoB;ELIGE;BAJO,ronda=4
+9;2026-12-17 05:49:27.037;Elena;EquipoA;TURNO;ronda=4
+9;2026-12-17 05:49:29.640;Elena;EquipoA;ELIGE;BAJO,ronda=4
+9;2026-12-17 05:49:29.649;Diego;EquipoB;TURNO;ronda=4
+9;2026-12-17 05:49:30.624;Diego;EquipoB;ELIGE;MEDIO,ronda=4
+9;2026-12-17 05:49:30.630;Bruno;EquipoA;RONDA_RESUELTA;ronda=4,puntos=2,total=8,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+9;2026-12-17 05:49:30.635;Elena;EquipoA;RONDA_RESUELTA;ronda=4,puntos=1,total=5,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+9;2026-12-17 05:49:30.639;Felipe;EquipoB;RONDA_RESUELTA;ronda=4,puntos=1,total=11,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+9;2026-12-17 05:49:30.643;Diego;EquipoB;RONDA_RESUELTA;ronda=4,puntos=2,total=12,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+9;2026-12-17 05:49:30.650;Bruno;EquipoA;TURNO;ronda=5
+9;2026-12-17 05:49:30.956;Bruno;EquipoA;ELIGE;ALTO,ronda=5
+9;2026-12-17 05:49:30.963;Felipe;EquipoB;TURNO;ronda=5
+9;2026-12-17 05:49:32.297;Felipe;EquipoB;ELIGE;MEDIO,ronda=5
+9;2026-12-17 05:49:32.307;Elena;EquipoA;TURNO;ronda=5
+9;2026-12-17 05:49:33.761;Elena;EquipoA;ELIGE;ALTO,ronda=5
+9;2026-12-17 05:49:33.771;Diego;EquipoB;TURNO;ronda=5
+9;2026-12-17 05:49:34.809;Diego;EquipoB;ELIGE;MEDIO,ronda=5
+9;2026-12-17 05:49:34.818;Bruno;EquipoA;RONDA_RESUELTA;ronda=5,puntos=3,total=11,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+9;2026-12-17 05:49:34.822;Elena;EquipoA;RONDA_RESUELTA;ronda=5,puntos=3,total=8,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+9;2026-12-17 05:49:34.825;Felipe;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=13,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+9;2026-12-17 05:49:34.829;Diego;EquipoB;RONDA_RESUELTA;ronda=5,puntos=2,total=14,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+9;2026-12-17 05:49:34.833;-;-;ESTADO;ACTIVO->TERMINADO
+9;2026-12-17 05:49:34.837;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=19,EquipoB=27
+9;2026-12-17 05:49:34.841;Bruno;EquipoA;DESCONECTA;-
+9;2026-12-17 05:49:34.846;Elena;EquipoA;DESCONECTA;-
+9;2026-12-17 05:49:34.850;Diego;EquipoB;DESCONECTA;-
+9;2026-12-17 05:49:34.855;Felipe;EquipoB;DESCONECTA;-
+10;2026-12-17 05:49:36.975;Ana;-;CONECTA;-
+10;2026-12-17 05:49:37.033;Ana;-;RONDAS;4
+10;2026-12-17 05:49:37.127;Elena;-;CONECTA;-
+10;2026-12-17 05:49:37.418;Bruno;-;CONECTA;-
+10;2026-12-17 05:49:37.711;Carla;EquipoB;CONECTA;-
+10;2026-12-17 05:49:37.718;Bruno;EquipoA;ASIGNA_EQUIPO;-
+10;2026-12-17 05:49:37.723;Elena;EquipoA;ASIGNA_EQUIPO;-
+10;2026-12-17 05:49:37.727;Ana;EquipoB;ASIGNA_EQUIPO;-
+10;2026-12-17 05:49:37.734;Carla;EquipoB;ASIGNA_EQUIPO;-
+10;2026-12-17 05:49:37.739;-;-;INICIO_PARTIDA;rondas=4
+10;2026-12-17 05:49:37.743;-;-;ESTADO;ESPERANDO->ACTIVO
+10;2026-12-17 05:49:37.747;Ana;EquipoB;TURNO;ronda=1
+10;2026-12-17 05:49:39.300;Ana;EquipoB;ELIGE;MEDIO,ronda=1
+10;2026-12-17 05:49:39.311;Bruno;EquipoA;TURNO;ronda=1
+10;2026-12-17 05:49:39.697;Bruno;EquipoA;ELIGE;MEDIO,ronda=1
+10;2026-12-17 05:49:39.703;Elena;EquipoA;TURNO;ronda=1
+10;2026-12-17 05:49:41.141;Elena;EquipoA;ELIGE;BAJO,ronda=1
+10;2026-12-17 05:49:41.150;Carla;EquipoB;TURNO;ronda=1
+10;2026-12-17 05:49:42.691;Carla;EquipoB;ELIGE;BAJO,ronda=1
+10;2026-12-17 05:49:42.699;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:42.704;Elena;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+10;2026-12-17 05:49:42.708;Ana;EquipoB;RONDA_RESUELTA;ronda=1,puntos=2,total=2,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:42.712;Carla;EquipoB;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+10;2026-12-17 05:49:42.716;Ana;EquipoB;TURNO;ronda=2
+10;2026-12-17 05:49:43.811;Ana;EquipoB;ELIGE;ALTO,ronda=2
+10;2026-12-17 05:49:43.820;Bruno;EquipoA;TURNO;ronda=2
+10;2026-12-17 05:49:44.371;Bruno;EquipoA;ELIGE;ALTO,ronda=2
+10;2026-12-17 05:49:44.377;Elena;EquipoA;TURNO;ronda=2
+10;2026-12-17 05:49:45.688;Elena;EquipoA;ELIGE;MEDIO,ronda=2
+10;2026-12-17 05:49:45.697;Carla;EquipoB;TURNO;ronda=2
+10;2026-12-17 05:49:47.214;Carla;EquipoB;ELIGE;MEDIO,ronda=2
+10;2026-12-17 05:49:47.223;Bruno;EquipoA;RONDA_RESUELTA;ronda=2,puntos=3,total=5,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+10;2026-12-17 05:49:47.227;Elena;EquipoA;RONDA_RESUELTA;ronda=2,puntos=2,total=3,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:47.231;Ana;EquipoB;RONDA_RESUELTA;ronda=2,puntos=3,total=5,Ronda anterior: tú ALTO, rival ALTO -> 3 pts
+10;2026-12-17 05:49:47.235;Carla;EquipoB;RONDA_RESUELTA;ronda=2,puntos=2,total=3,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:47.238;Ana;EquipoB;TURNO;ronda=3
+10;2026-12-17 05:49:50.376;Ana;EquipoB;ELIGE;MEDIO,ronda=3
+10;2026-12-17 05:49:50.384;Bruno;EquipoA;TURNO;ronda=3
+10;2026-12-17 05:49:51.139;Bruno;EquipoA;ELIGE;MEDIO,ronda=3
+10;2026-12-17 05:49:51.146;Elena;EquipoA;TURNO;ronda=3
+10;2026-12-17 05:49:52.619;Elena;EquipoA;ELIGE;MEDIO,ronda=3
+10;2026-12-17 05:49:52.629;Carla;EquipoB;TURNO;ronda=3
+10;2026-12-17 05:49:54.151;Carla;EquipoB;ELIGE;BAJO,ronda=3
+10;2026-12-17 05:49:54.160;Bruno;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=7,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:54.164;Elena;EquipoA;RONDA_RESUELTA;ronda=3,puntos=2,total=5,Ronda anterior: tú MEDIO, rival BAJO -> 2 pts
+10;2026-12-17 05:49:54.169;Ana;EquipoB;RONDA_RESUELTA;ronda=3,puntos=2,total=7,Ronda anterior: tú MEDIO, rival MEDIO -> 2 pts
+10;2026-12-17 05:49:54.172;Carla;EquipoB;RONDA_RESUELTA;ronda=3,puntos=1,total=4,Ronda anterior: tú BAJO, rival MEDIO -> 1 pts
+10;2026-12-17 05:49:54.176;Ana;EquipoB;TURNO;ronda=4
+10;2026-12-17 05:49:55.346;Ana;EquipoB;ELIGE;ALTO,ronda=4
+10;2026-12-17 05:49:55.360;Elena;EquipoA;TURNO;ronda=4
+10;2026-12-17 05:49:58.374;Elena;EquipoA;ELIGE;BAJO,ronda=4
+10;2026-12-17 05:49:58.382;Bruno;EquipoA;TURNO;ronda=4
+10;2026-12-17 05:49:58.681;Bruno;EquipoA;ELIGE;ALTO,ronda=4
+10;2026-12-17 05:49:58.687;Carla;EquipoB;TURNO;ronda=4
+10;2026-12-17 05:49:59.169;Carla;EquipoB;ELIGE;MEDIO,ronda=4
+10;2026-12-17 05:49:59.183;Bruno;EquipoA;RONDA_RESUELTA;ronda=4,puntos=3,total=10,Ronda anterior: tú ALTO, rival MEDIO -> 3 pts
+10;2026-12-17 05:49:59.199;Elena;EquipoA;RONDA_RESUELTA;ronda=4,puntos=5,total=10,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+10;2026-12-17 05:49:59.204;Ana;EquipoB;RONDA_RESUELTA;ronda=4,puntos=0,total=7,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+10;2026-12-17 05:49:59.210;Carla;EquipoB;RONDA_RESUELTA;ronda=4,puntos=2,total=6,Ronda anterior: tú MEDIO, rival ALTO -> 2 pts
+10;2026-12-17 05:49:59.214;-;-;ESTADO;ACTIVO->TERMINADO
+10;2026-12-17 05:49:59.224;-;-;FIN_PARTIDA;ganador=EquipoA,EquipoA=20,EquipoB=13
+10;2026-12-17 05:49:59.229;Ana;EquipoB;DESCONECTA;-
+10;2026-12-17 05:49:59.234;Elena;EquipoA;DESCONECTA;-
+10;2026-12-17 05:49:59.240;Bruno;EquipoA;DESCONECTA;-
+10;2026-12-17 05:49:59.245;Carla;EquipoB;DESCONECTA;-
+11;2026-12-17 05:50:01.311;Diego;-;CONECTA;-
+11;2026-12-17 05:50:01.370;Diego;-;RONDAS;7
+11;2026-12-17 05:50:01.464;Bruno;-;CONECTA;-
+11;2026-12-17 05:50:01.755;Carla;-;CONECTA;-
+11;2026-12-17 05:50:02.043;Ana;EquipoA;CONECTA;-
+11;2026-12-17 05:50:02.051;Ana;EquipoA;ASIGNA_EQUIPO;-
+11;2026-12-17 05:50:02.055;Bruno;EquipoA;ASIGNA_EQUIPO;-
+11;2026-12-17 05:50:02.058;Diego;EquipoB;ASIGNA_EQUIPO;-
+11;2026-12-17 05:50:02.062;Carla;EquipoB;ASIGNA_EQUIPO;-
+11;2026-12-17 05:50:02.065;-;-;INICIO_PARTIDA;rondas=7
+11;2026-12-17 05:50:02.069;-;-;ESTADO;ESPERANDO->ACTIVO
+11;2026-12-17 05:50:02.072;Bruno;EquipoA;TURNO;ronda=1
+11;2026-12-17 05:50:02.696;Bruno;EquipoA;ELIGE;ALTO,ronda=1
+11;2026-12-17 05:50:02.705;Carla;EquipoB;TURNO;ronda=1
+11;2026-12-17 05:50:04.654;Carla;EquipoB;ELIGE;BAJO,ronda=1
+11;2026-12-17 05:50:04.664;Diego;EquipoB;TURNO;ronda=1
+11;2026-12-17 05:50:05.328;Diego;EquipoB;ELIGE;BAJO,ronda=1
+11;2026-12-17 05:50:05.335;Ana;EquipoA;TURNO;ronda=1
+11;2026-12-17 05:50:08.631;Ana;EquipoA;ELIGE;BAJO,ronda=1
+11;2026-12-17 05:50:08.641;Ana;EquipoA;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+11;2026-12-17 05:50:08.645;Bruno;EquipoA;RONDA_RESUELTA;ronda=1,puntos=0,total=0,Ronda anterior: tú ALTO, rival BAJO -> 0 pts
+11;2026-12-17 05:50:08.649;Diego;EquipoB;RONDA_RESUELTA;ronda=1,puntos=1,total=1,Ronda anterior: tú BAJO, rival BAJO -> 1 pts
+11;2026-12-17 05:50:08.652;Carla;EquipoB;RONDA_RESUELTA;ronda=1,puntos=5,total=5,Ronda anterior: tú BAJO, rival ALTO -> 5 pts
+11;2026-12-17 05:50:08.656;Bruno;EquipoA;TURNO;ronda=2
+11;2026-12-17 05:50:08.973;Bruno;EquipoA;DESCONECTA;-
+11;2026-12-17 05:50:08.980;-;-;ESTADO;ACTIVO->TERMINADO
+11;2026-12-17 05:50:08.984;-;-;FIN_PARTIDA;ganador=EquipoB,EquipoA=1,EquipoB=6
+11;2026-12-17 05:50:08.988;Diego;EquipoB;DESCONECTA;-
+11;2026-12-17 05:50:08.992;Carla;EquipoB;DESCONECTA;-
+11;2026-12-17 05:50:08.998;Ana;EquipoA;DESCONECTA;-
