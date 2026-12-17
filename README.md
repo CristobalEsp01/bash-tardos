@@ -643,7 +643,7 @@ La opción **10** incorpora una capa de observabilidad automatizada sobre la con
 
 #### Registro de ejecuciones (`PATH_LOG_RENDIMIENTO`)
 
-Cada ejecución añade una fila separada por `;` con identificador, marcas de fecha/hora de inicio y término, cantidad de threads, libros procesados y tiempo total en segundos. Extracto de ejecución real:
+Cada análisis **crea el log de nuevo** y agrega una fila por ejecución, separada por `;`, con identificador, fecha y hora de inicio y de término, cantidad de threads, libros procesados y tiempo total en segundos. Extracto de ejecución real:
 
 ```text
 id;inicio;termino;threads;libros;tiempo_s
@@ -705,7 +705,7 @@ Fuente: Project Gutenberg (dominio público).
 Usar **Linux o WSL**, `g++` con C++17, GNU `make`, Bash y Python 3 para las pruebas. Ejecutar desde la **raíz del proyecto**, porque las rutas relativas de `.env` y los datos se interpretan desde el directorio de trabajo.
 
 ```bash
-git clone [https://github.com/CristobalEsp01/bash-tardos.git](https://github.com/CristobalEsp01/bash-tardos.git)
+git clone https://github.com/CristobalEsp01/bash-tardos.git
 cd bash-tardos
 cp .env.example .env
 make
